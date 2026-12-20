@@ -40,7 +40,12 @@
   // ---------- my bookings, kept on this phone ----------
   const MINE = 'pgl-mine';
   const mine = () => { try { return JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { return []; } };
-  const remember = b => localStorage.setItem(MINE, JSON.stringify([b, ...mine().filter(x => x.ref !== b.ref)].slice(0, 10)));
+  const remember = b => localStorage.setItem(MINE, JSON.stringify([b, ...mine().filter(x => x.ref !== b.ref)].slice(0, 20)));
+  const forgetMine = refs => {
+    if (!Array.isArray(refs) || !refs.length) return;
+    const drop = new Set(refs.map(r => String(r || '').toUpperCase()));
+    try { localStorage.setItem(MINE, JSON.stringify(mine().filter(x => !drop.has(String(x.ref || '').toUpperCase())))); } catch (e) { }
+  };
 
   // ---------- themed QR ----------
   const COL = { olive: '#304333', deep: '#233a2d', terra: '#a45e40', gold: '#aa956b', cream: '#faf7f1', line: '#ebe5d9' };
@@ -288,5 +293,5 @@
     };
     show();
   }
-  window.P = { mix, thanksFile, payQrCanvas, payQrFile, phoneBox, waTicketLink, C, $, $$, esc, rupees, time, dateTime, api, isIOS, isMobile, upiLink, iosApps, statusUrl, mine, remember, qrCanvas, drawQR, couponCanvas, couponFile, download, shareFile, toast };
+  window.P = { mix, thanksFile, payQrCanvas, payQrFile, phoneBox, waTicketLink, C, $, $$, esc, rupees, time, dateTime, api, isIOS, isMobile, upiLink, iosApps, statusUrl, mine, remember, forgetMine, qrCanvas, drawQR, couponCanvas, couponFile, download, shareFile, toast };
 })();

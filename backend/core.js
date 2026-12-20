@@ -338,6 +338,33 @@ function pglCore(env) {
       return res;
     },
 
+    // Returns only desk-confirmed (paid) bookings for this device's saved {ref, viewKey} list.
+    myOrders: function (p) {
+      var items = Array.isArray(p.items) ? p.items.slice(0, 25) : [];
+      var seen = {}, orders = [], prune = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i] || {};
+        var ref = str(it.ref, 8).toUpperCase(), vk = str(it.viewKey, 20);
+        if (!ref || seen[ref]) continue;
+        seen[ref] = 1;
+        var o = env.store.getOrder(ref);
+        if (!o || o.viewKey !== vk || o.status === 'cancelled') {
+          prune.push(ref);
+          continue;
+        }
+        if (o.status === 'paid') {
+          var out = publicOrder(o);
+          out.viewKey = o.viewKey;
+          orders.push(out);
+        }
+      }
+      orders.sort(function (a, b) {
+        var ta = a.paidAt || a.createdAt || '', tb = b.paidAt || b.createdAt || '';
+        return ta < tb ? 1 : ta > tb ? -1 : 0;
+      });
+      return { orders: orders, prune: prune };
+    },
+
     // Resident fixes their WhatsApp number from their booking page.
     updatePhone: function (p) {
       var phone = String(p.phone || '').replace(/[^\d]/g, '').replace(/^0/, '');

@@ -252,10 +252,62 @@ html.ann .ann-bar{display:flex;align-items:center;height:var(--ann);background:#
 @media(max-width:600px){.acts .btn{flex:1 1 140px;padding-inline:14px}.lg{display:none}.sm{display:inline}}
 @media(max-width:600px){.hero .acts .btn{white-space:nowrap;font-size:15px;padding-inline:12px}}
 @media(min-width:900px){.hero{padding-top:calc(var(--top) + 4svh - 16px)}.hero h1{font-size:clamp(56px,6.4vw,92px)}.hero h1 span{display:inline}}
+@font-face{font-family:"SSMono";font-weight:700;font-display:swap;src:url(assets/fonts/spacemono-700.woff2) format("woff2")}
+.hero.has-my-bk .lbl{margin-bottom:14px}
+.my-bk-wrap{margin:0 auto 30px;width:100%;max-width:388px;text-align:left}
+.my-bk-wrap[hidden]{display:none!important}
+.my-bk-wrap.single{max-width:344px}
+.my-bk-track{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 20px 6px;-webkit-overflow-scrolling:touch}
+.my-bk-track::-webkit-scrollbar{display:none}
+@media(max-width:599px){
+  .my-bk-wrap:not(.single){width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+}
+.my-bk-wrap.single .my-bk-track{margin:0;padding:2px 0 4px;justify-content:center;overflow:visible}
+.my-bk-slide{flex:0 0 min(332px,calc(100vw - 52px));max-width:332px;scroll-snap-align:center;text-decoration:none;color:inherit;display:block}
+.my-bk-wrap.single .my-bk-slide{flex:1 1 auto;max-width:344px}
+@media(min-width:600px){
+  .my-bk-track{padding:4px 14px 6px}
+  .my-bk-slide{flex:0 0 344px;max-width:344px}
+}
+.my-bk-dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:4px}
+.my-bk-dot{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:#cfc6b2;cursor:pointer;transition:width .2s,background .2s}
+.my-bk-dot.on{width:19px;background:var(--olive)}
+.chc{position:relative;display:grid;grid-template-columns:80px minmax(0,1fr);border-radius:13px;overflow:hidden;box-shadow:0 6px 18px rgba(38,45,38,.09);transition:transform .15s,box-shadow .15s}
+.my-bk-slide:hover .chc{transform:translateY(-1px);box-shadow:0 9px 22px rgba(38,45,38,.13)}
+.chc::before,.chc::after{content:"";position:absolute;left:80px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);z-index:3;pointer-events:none}
+.chc::before{top:-6px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+.chc::after{bottom:-6px;box-shadow:inset 0 1px 0 rgba(0,0,0,.08)}
+.chc-stub{position:relative;padding:9px 7px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:#fdf8ec;background-image:radial-gradient(rgba(255,240,210,.13) 1.1px,transparent 1.1px);background-size:12px 12px}
+.chc-stub::after{content:"";position:absolute;top:7px;bottom:7px;right:0;border-right:1.8px dashed rgba(253,248,236,.32)}
+.chc.feast .chc-stub{background-color:#2b3f1d}
+.chc.contrib .chc-stub{background-color:#7a3a25}
+.chc-st-top{font:700 8.5px/1.1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:rgba(253,248,236,.76)}
+.chc-tok{font:700 19px/1 "SSMono",ui-monospace,monospace;letter-spacing:-.03em;color:#f3c86f;margin:2px 0}
+.chc-heart{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#f7cfa4;margin:1px auto}
+.chc-heart svg{width:13px;height:13px}
+.chc-flat{display:inline-block;max-width:100%;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.22);font:700 10.5px/1.2 "SSMono",ui-monospace,monospace;letter-spacing:.04em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chc-body{padding:9px 12px 9px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;border:1px solid;border-left:0;border-radius:0 13px 13px 0}
+.chc.feast .chc-body{background:#fbf5e8;border-color:#e2d5bc}
+.chc.contrib .chc-body{background:#fcf3eb;border-color:#ead4c3}
+.chc-r1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.chc-kind{font:800 9.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.chc.feast .chc-kind{color:#2b3f1d}
+.chc.contrib .chc-kind{color:#7a3a25}
+.chc-amt{font:600 18px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chc.feast .chc-amt{color:#163b2a}
+.chc.contrib .chc-amt{color:#6b2f1b}
+.chc-name{font:700 15.5px/1.2 var(--sans);color:#1d241e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chc-r3{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;font:500 12.5px/1.25 var(--sans);color:#4c534c;white-space:nowrap}
+.chc-r3 b{font-weight:700;color:#163b2a}
+.chc.contrib .chc-r3 b{color:#6b2f1b}
+.chc-cta{flex:none;font:700 12px/1 var(--sans);display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.chc.feast .chc-cta{color:#2b3f1d}
+.chc.contrib .chc-cta{color:#7a3a25}
 </style>
 <section class="hero" id="home" data-nav="home">
   <div class="hero-copy">
     <p class="lbl" id="hero-eyebrow">Sat 9 &amp; Sun 10 January</p>
+    <div class="my-bk-wrap" id="my-bookings" hidden aria-label="Your confirmed bookings"></div>
     <h1 id="hero-title" class="logo"><img class="l1" src="assets/img/logo-l1.webp" width="1200" height="546" alt="Sankranti Sangamam" fetchpriority="high"><img class="l2" src="assets/img/logo-l2.webp" width="1200" height="546" alt="" fetchpriority="high"><span class="yr"> 2027</span><svg class="hero-kite" viewBox="1222 -6 282 246" aria-hidden="true"><path pathLength="1" d="M1308 86C1290 120 1262 150 1250 200S1238 232 1226 240" fill="none" stroke="#e2b35e" stroke-width="2" stroke-linecap="round" opacity=".9"/><g class="kite"><image href="assets/img/kite1-tail.webp" x="1380" y="100" width="120" height="135" filter="url(#flutter)"/><image href="assets/img/kite1-body.webp" x="1300" y="0" width="125" height="120"/></g></svg></h1>
     <p class="tagline" id="hero-tag">Celebrating the harvest, <em>together.</em></p>
     <div class="acts">
@@ -1060,7 +1112,7 @@ dialog::backdrop{background:rgba(25,36,28,.55)}
 <script src="content/site.js?v=20261218a"></script>
 <script src="config.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261220a"></script>
 <script src="assets/booking.js?v=20261220a"></script>
 <script>
 {
@@ -1978,6 +2030,123 @@ for (const sec of $$('.ev')) {
     els.forEach(el => io.observe(el));
     // anything above the fold, or jumped past via a link, shows straight away
     requestAnimationFrame(() => els.forEach(el => { if (el.getBoundingClientRect().bottom < innerHeight * .92) el.classList.add('in'); }));
+  }
+}
+
+/* ================= confirmed bookings on this device (DB-verified status === 'paid' only) ================= */
+{
+  const P = window.P, box = document.getElementById('my-bookings'), heroEl = document.getElementById('home');
+  if (P && box && P.mine && P.api) {
+    const heartSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.6C11.5 19 9.5 16.6 6.8 14 4 11.3 2.5 9.1 2.8 6.6 3.1 4 5.4 2.5 7.7 2.9 9.8 3.3 11.2 5.2 12 7.5c.6-3.1 2.3-5.2 4.8-5.6 2.5-.4 4.7 1.3 4.5 4.1-.2 3-2.7 5.7-5.4 8.3-1.8 1.8-3.4 3.9-3.9 6.3Z"/></svg>';
+    let lastCheck = 0, lastSig = '';
+
+    const expandCards = orders => {
+      const cards = [];
+      for (const o of (orders || [])) {
+        if (o.status !== 'paid') continue;
+        const baseHref = P.statusUrl(o.ref, o.viewKey);
+        if (+o.meals > 0) {
+          const feastAmt = Math.max(0, (+o.amount || 0) - (+o.contribution || 0));
+          const tok = o.tokenNo ? `#${P.esc(o.tokenNo)}` : P.esc(o.ref);
+          cards.push({
+            key: o.ref + ':feast',
+            href: baseHref,
+            label: `Feast coupon ${o.tokenNo ? '#' + o.tokenNo : o.ref}, Flat ${o.door}`,
+            html: `<article class="chc feast">
+              <div class="chc-stub">
+                <span class="chc-st-top">${o.tokenNo ? 'Token no.' : 'Coupon'}</span>
+                <span class="chc-tok">${tok}</span>
+                <span class="chc-flat">${P.esc(o.door)}</span>
+              </div>
+              <div class="chc-body">
+                <div class="chc-r1"><span class="chc-kind">Sangamam feast</span><span class="chc-amt">${P.esc(P.rupees(feastAmt))}</span></div>
+                <div class="chc-name">${P.esc(o.name)}</div>
+                <div class="chc-r3"><span><b>${+o.meals} ${+o.meals === 1 ? 'guest' : 'guests'}</b> · Sat 9 Jan</span><span class="chc-cta">View coupon ›</span></div>
+              </div>
+            </article>`
+          });
+        }
+        if (+o.contribution > 0) {
+          cards.push({
+            key: o.ref + ':contrib',
+            href: +o.meals > 0 ? baseHref + '&card=thanks' : baseHref,
+            label: `Festival contribution ${P.rupees(o.contribution)}, Flat ${o.door}`,
+            html: `<article class="chc contrib">
+              <div class="chc-stub">
+                <span class="chc-st-top">Festival</span>
+                <span class="chc-heart">${heartSvg}</span>
+                <span class="chc-flat">${P.esc(o.door)}</span>
+              </div>
+              <div class="chc-body">
+                <div class="chc-r1"><span class="chc-kind">Contribution</span><span class="chc-amt">${P.esc(P.rupees(o.contribution))}</span></div>
+                <div class="chc-name">${P.esc(o.name)}</div>
+                <div class="chc-r3"><span><b>Festival fund</b></span><span class="chc-cta">View card ›</span></div>
+              </div>
+            </article>`
+          });
+        }
+      }
+      return cards;
+    };
+
+    const renderCards = cards => {
+      const sig = JSON.stringify(cards.map(c => [c.key, c.href, c.label]));
+      if (sig === lastSig) return;
+      lastSig = sig;
+      if (!cards.length) {
+        box.hidden = true;
+        box.innerHTML = '';
+        if (heroEl) heroEl.classList.remove('has-my-bk');
+        return;
+      }
+      const single = cards.length === 1;
+      box.className = 'my-bk-wrap' + (single ? ' single' : '');
+      box.innerHTML = `<div class="my-bk-track" id="my-bk-track">${cards.map(c =>
+        `<a class="my-bk-slide" href="${P.esc(c.href)}" aria-label="${P.esc(c.label)}">${c.html}</a>`
+      ).join('')}</div>` + (single ? '' : `<div class="my-bk-dots" role="tablist" aria-label="Confirmed bookings">${cards.map((_, i) =>
+        `<button type="button" class="my-bk-dot${i === 0 ? ' on' : ''}" data-idx="${i}" aria-label="Booking ${i + 1} of ${cards.length}"></button>`
+      ).join('')}</div>`);
+      box.hidden = false;
+      if (heroEl) heroEl.classList.add('has-my-bk');
+
+      if (!single) {
+        const track = document.getElementById('my-bk-track');
+        const slides = [...track.querySelectorAll('.my-bk-slide')];
+        const dots = [...box.querySelectorAll('.my-bk-dot')];
+        const syncDots = () => {
+          const mid = track.scrollLeft + track.clientWidth / 2;
+          let best = 0, bestDist = Infinity;
+          slides.forEach((s, i) => {
+            const c = s.offsetLeft + s.offsetWidth / 2;
+            const d = Math.abs(c - mid);
+            if (d < bestDist) { bestDist = d; best = i; }
+          });
+          dots.forEach((d, i) => d.classList.toggle('on', i === best));
+        };
+        track.addEventListener('scroll', () => requestAnimationFrame(syncDots), { passive: true });
+        dots.forEach(d => d.addEventListener('click', () => {
+          const s = slides[+d.dataset.idx];
+          if (s) s.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }));
+      }
+    };
+
+    const refreshMine = async (force) => {
+      const now = Date.now();
+      if (!force && now - lastCheck < 8000) return;
+      lastCheck = now;
+      const saved = P.mine().filter(x => x && x.ref && x.viewKey).map(x => ({ ref: x.ref, viewKey: x.viewKey }));
+      if (!saved.length) { renderCards([]); return; }
+      try {
+        const r = await P.api('myOrders', { items: saved });
+        if (r && Array.isArray(r.prune) && r.prune.length && P.forgetMine) P.forgetMine(r.prune);
+        renderCards(expandCards(r && r.orders));
+      } catch (e) { }
+    };
+
+    refreshMine(true);
+    addEventListener('pageshow', e => { if (e.persisted) refreshMine(true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshMine(false); });
   }
 }
 }
