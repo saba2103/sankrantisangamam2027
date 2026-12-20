@@ -63,12 +63,12 @@
 <script src="config.js"></script>
 <script src="content/messages.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="common.js"></script>
+<script src="common.js?v=20261220a"></script>
 <script src="assets/booking.js?v=20261220a"></script>
 <script src="assets/coupon-art.js"></script>
 <script src="/coupon/assets/coupon.js"></script>
 <script>
-const { mix, phoneBox, C, $, esc, rupees, dateTime, api, couponFile, download, shareFile, toast, waTicketLink } = P;
+const { mix, phoneBox, C, $, esc, rupees, dateTime, api, remember, couponFile, download, shareFile, toast, waTicketLink } = P;
 const q = new URLSearchParams(location.search), ref = q.get('ref'), viewKey = q.get('k'), preview = (q.get('preview') || '').toLowerCase();
 $('#help').textContent = C.helpText || '';
 let timer; const opened = Date.now();
@@ -194,6 +194,9 @@ async function load() {
     if (r.upiId) C.upiId = r.upiId;
     if (r.templates && window.PGLMessages) PGLMessages.setOverrides(r.templates);
     const o = r.order;
+    if (o.status === 'paid' && remember) {
+      try { remember({ ref: o.ref, viewKey, door: o.door, amount: o.amount, at: o.createdAt }); } catch (e) { }
+    }
     $('#ref').textContent = `Booking ${o.ref} · Flat ${o.door}`;
     const what = [o.meals ? `${o.meals} feast plate${o.meals > 1 ? 's' : ''}${mix(o)}` : '', o.contribution ? `${rupees(o.contribution)} contribution` : ''].filter(Boolean).join(' + ');
     const facts = `<dl class="kv"><dt>Name</dt><dd>${esc(o.name)}</dd><dt>Booking</dt><dd>${esc(what)}</dd><dt>Amount</dt><dd>${rupees(o.amount)}</dd><dt>Payment note</dt><dd>${esc(o.note)}</dd><dt>Booked</dt><dd>${dateTime(o.createdAt)}</dd>${o.paidAt ? `<dt>Confirmed</dt><dd>${dateTime(o.paidAt)}</dd>` : ''}</dl>`;
@@ -209,8 +212,8 @@ async function load() {
       $('#title').textContent = 'This booking was cancelled';
       $('#lead').textContent = 'Contact the payment desk if this looks wrong.';
       $('#body').innerHTML = `<div class="card"><span class="pill cancelled">Cancelled</span>${facts}</div>`;
-    } else if (!o.meals) {
-      await success(o);
+    } else if (!o.meals || (q.get('card') === 'thanks' && o.contribution > 0)) {
+      await success(Object.assign({}, o, { meals: 0 }));
     } else {
       head(true);
       $('#title').textContent = 'Your feast coupon is ready';
