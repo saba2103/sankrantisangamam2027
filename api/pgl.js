@@ -12,6 +12,7 @@
 const crypto = require('crypto');
 const { pglCore } = require('../backend/core.js');
 const { generateVapidKeys, broadcastPush, subIdFor } = require('../backend/webpush.js');
+const { fetchRegistrations } = require('../backend/registrations.js');
 
 // The Vercel integration may add a prefix (e.g. STORAGE_KV_REST_API_URL), so match by suffix.
 const envEnding = (...ends) => { const k = Object.keys(process.env).find(k => ends.some(e => k === e || k.endsWith('_' + e)) && !/READ_ONLY/.test(k)); return k ? process.env[k] : ''; };
@@ -88,6 +89,7 @@ module.exports = async (req, res) => {
   const send = o => res.status(200).json(o);
   const q = req.query || {};
   if (req.method === 'GET' && q.stats) return serveStats(req, res).catch(e => send({ ok: false, code: 'server', error: e.message }));
+  if (req.method === 'GET' && q.registrations) return fetchRegistrations({ fresh: q.fresh === '1' }).then(send).catch(e => send({ ok: false, code: 'server', error: e.message }));
   if (!URL_ || !TOKEN) {
     const seen = Object.keys(process.env).filter(k => /REDIS|KV|UPSTASH/.test(k)); // names only, never values
     return send({ ok: false, error: 'Storage is not connected yet. In Vercel, add Storage > Upstash for Redis to this project and redeploy.' + (seen.length ? ' Storage variables found: ' + seen.join(', ') : ' No storage variables found in this deployment.') });

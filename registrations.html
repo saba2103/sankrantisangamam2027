@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Activity registrations · Sankranti Sangamam 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fdf8ec">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Figtree:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/favicon-192.png"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<!-- Intentionally NO /_vercel/insights/script.js here so checking /registrations never inflates visitor counts -->
+<style>
+:root{
+  --nav-h:60px;
+}
+.top{position:sticky;top:0;z-index:40;height:var(--nav-h);background:rgba(253,248,236,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1060px;height:100%;padding:0 16px;min-height:0}
+@media(min-width:640px){.top .in{padding:0 22px}}
+.stamp{font-size:12.5px;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.stamp::before{content:"";width:7px;height:7px;border-radius:50%;background:#3a8a42;box-shadow:0 0 0 3px rgba(58,138,66,.16)}
+@media(max-width:520px){.stamp{display:none}}
+#refresh,#csv-btn{gap:6px}
+#refresh svg,#csv-btn svg{width:15px;height:15px;flex:none;transition:transform .45s}
+#refresh.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:440px){#refresh span,#csv-btn span{display:none}#refresh,#csv-btn{padding:0 10px;min-width:38px}}
+
+main{max-width:1060px;padding:18px 16px 76px}
+@media(min-width:640px){main{padding:24px 22px 88px}}
+
+/* ---------- Header + summary KPIs ---------- */
+.rg-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rg-head h1{font-size:clamp(26px,6.2vw,38px);line-height:1.08}
+.rg-head h1 em{font-style:italic;color:var(--terra)}
+.rg-sub{margin:4px 0 0;font-size:14px;color:var(--muted)}
+
+.rg-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.rg-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+@media(min-width:640px){.rg-head{margin-bottom:16px}.rg-kpis{gap:10px;margin-bottom:16px}.rg-kpi{padding:14px 18px;border-radius:15px}}
+.rg-kpi b{display:block;font:500 clamp(21px,5.4vw,32px)/1.05 var(--serif);color:var(--olive);font-variant-numeric:tabular-nums}
+.rg-kpi span{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--muted);line-height:1.25}
+
+/* ---------- Filter pills + Search & Sort (mirrors /dashboard) ---------- */
+.b-controls{display:grid;gap:10px}
+.f-badges{display:flex;gap:6px;flex-wrap:wrap}
+.f-badge{min-height:35px;padding:5px 11px;border-radius:999px;border:1.5px solid #dfd7c5;background:#fff;font:600 13px/1.1 var(--sans);color:var(--ink);display:inline-flex;align-items:center;gap:5.5px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;cursor:pointer}
+@media(min-width:640px){.b-controls{gap:12px}.f-badges{gap:7px}.f-badge{min-height:38px;padding:6px 12px;font-size:13.5px;gap:6px}}
+.f-badge:hover{border-color:#cbbda2;background:#fdfaf2}
+.f-badge .emo{font-size:15px;line-height:1;flex:none}
+.f-badge .cnt{padding:2px 7px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.f-badge[aria-pressed=true]{background:var(--ac,var(--olive));border-color:var(--ac,var(--olive));color:#fff;box-shadow:0 3px 10px rgba(48,67,51,.16)}
+.f-badge[aria-pressed=true] .cnt{background:rgba(255,255,255,.22);color:#fff}
+
+.b-bar{display:flex;gap:8px;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:0}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.search-wrap input{width:100%;min-height:46px;padding:9px 14px 9px 38px;border:1.5px solid #d9d2c2;border-radius:12px;background:#fff;font-size:15.5px}
+.sort-wrap{position:relative;flex:none}
+.sort-btn{min-height:46px;min-width:46px;padding:0 12px;border:1.5px solid #d9d2c2;border-radius:12px;background:#fff;color:var(--olive);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14px/1 var(--sans)}
+.sort-btn svg{width:18px;height:18px;flex:none}
+.sort-btn[aria-expanded=true],.sort-btn.active{border-color:var(--olive);background:#f3efe4}
+.sort-lbl{display:none}
+@media(min-width:560px){.sort-lbl{display:inline}}
+.sort-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:228px;background:#fff;border:1px solid #dfd7c6;border-radius:14px;box-shadow:0 14px 34px rgba(30,40,30,.16);padding:6px;display:grid;gap:2px}
+.sort-menu button{width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:9px;background:none;text-align:left;font:600 14px/1.2 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
+.sort-menu button:hover{background:var(--soft)}
+.sort-menu button[aria-checked=true]{background:#eef3ea;color:var(--olive)}
+.sort-menu button i{font-style:normal;font-weight:800;color:var(--olive);opacity:0}
+.sort-menu button[aria-checked=true] i{opacity:1}
+
+/* ---------- Selected Activity Banner ---------- */
+.act-banner{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ac,var(--olive));border-radius:15px;padding:13px 15px;display:flex;align-items:center;gap:14px}
+.act-banner-art{flex:none;width:56px;height:56px;border-radius:12px;background:var(--ac-stub,#f6efe0);display:grid;place-items:center;padding:4px;overflow:hidden}
+.act-banner-art img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.act-banner-body{flex:1;min-width:0}
+.act-banner-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.act-banner-body h2{font-size:19px;line-height:1.2;color:var(--olive)}
+.act-banner-meta{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.act-banner-link{flex:none;font:700 13px/1 var(--sans);color:var(--terra-d);text-decoration:none;white-space:nowrap}
+.act-banner-link:hover{text-decoration:underline}
+
+.b-meta{margin-top:13px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- Rich Registration Cards with Event Visual ---------- */
+.cards-grid{display:grid;gap:12px;margin-top:12px;align-items:stretch}
+@media(min-width:840px){.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+
+.rc{position:relative;display:grid;grid-template-columns:102px minmax(0,1fr);border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--ac-border,#e4dac6);box-shadow:0 4px 16px rgba(38,45,38,.055)}
+@media(min-width:420px){.rc{grid-template-columns:114px minmax(0,1fr)}}
+/* Subtle ticket perforation notches matching /dashboard */
+.rc::before,.rc::after{content:"";position:absolute;left:102px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--bg);border:1px solid var(--ac-border,#e4dac6);z-index:3;pointer-events:none;box-sizing:border-box}
+@media(min-width:420px){.rc::before,.rc::after{left:114px}}
+.rc::before{top:-7px}
+.rc::after{bottom:-7px}
+
+.rc-stub{position:relative;padding:12px 8px 11px;background:var(--ac-stub,#f7efe0);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:8px}
+.rc-stub::after{content:"";position:absolute;top:10px;bottom:10px;right:0;border-right:1.5px dashed rgba(90,72,48,.22)}
+.rc-st-day{font:800 9.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ac,var(--olive));opacity:.88}
+.rc-art-wrap{width:78px;height:78px;display:flex;align-items:center;justify-content:center;margin:auto 0}
+@media(min-width:420px){.rc-art-wrap{width:88px;height:88px}}
+.rc-art-wrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply;display:block}
+.rc-st-flat{display:inline-block;max-width:100%;padding:3px 8px;border-radius:6px;background:var(--ac,var(--olive));font:700 11.5px/1.2 "Space Mono",ui-monospace,monospace;letter-spacing:.04em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-st-flat.muted-flat{background:rgba(48,67,51,.14);color:var(--olive)}
+
+.rc-body{padding:13px 14px 12px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-width:0;background:var(--ac-paper,#fffdf9)}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rc-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.rc-kind{font:800 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ac,var(--olive));display:inline-flex;align-items:center;gap:4px}
+.rc-kind .emo{font-size:13px;line-height:1}
+.rc-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--ac-pill,#eef3ea);color:var(--ac,var(--olive));font:700 11px/1.3 var(--sans);white-space:nowrap}
+.rc-row-no{flex:none;font:700 11.5px/1 "Space Mono",ui-monospace,monospace;color:var(--muted)}
+
+.rc-who{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.rc-name{margin:0;font:700 17.5px/1.24 var(--sans);color:#1d241e;word-break:break-word}
+.rc-name small{font:600 12px/1 var(--sans);color:var(--muted);margin-left:5px;text-transform:uppercase;letter-spacing:.06em}
+
+/* Structured data grid holding ALL fields of the entry */
+.rc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;padding:9px 11px;border-radius:11px;background:rgba(244,237,223,.52);border:1px solid rgba(185,168,138,.24)}
+.rc-f{min-width:0}
+.rc-f.wide{grid-column:1/-1}
+.rc-fk{display:block;font:700 10.5px/1.25 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rc-fv{display:block;margin-top:2px;font:600 13.5px/1.38 var(--sans);color:var(--ink);word-break:break-word;white-space:pre-line}
+
+.rc-foot{padding-top:7px;border-top:1px solid rgba(140,120,90,.16);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.rc-phone{display:inline-flex;align-items:center;gap:5px;font:600 12.5px/1.2 "Space Mono",ui-monospace,monospace;color:var(--olive);text-decoration:none}
+.rc-phone:hover{color:var(--terra-d);text-decoration:underline}
+.rc-phone svg{width:13px;height:13px;flex:none;opacity:.8}
+.rc-when{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto}
+
+.state-card{margin-top:16px;text-align:center;padding:30px 18px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.state-card h3{font-size:20px;color:var(--olive)}
+.state-card p{margin:6px auto 0;max-width:420px;font-size:14.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/" aria-label="Sankranti Sangamam 2027 home"><img src="assets/img/logo-sangamam-720.webp" alt="Sankranti Sangamam 2027" width="97" height="44"></a>
+    <span class="sp"></span>
+    <small id="stamp" class="stamp hidden"></small>
+    <button class="btn line small" type="button" id="csv-btn" title="Download CSV">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 19h16"/></svg>
+      <span>CSV</span>
+    </button>
+    <button class="btn line small" type="button" id="refresh" aria-label="Refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      <span>Refresh</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="rg-head">
+    <div>
+      <p class="lbl" style="margin-bottom:5px">Sankranti Sangamam 2027</p>
+      <h1>Activity <em>registrations</em></h1>
+      <p class="rg-sub">Live sign-ups across all festival activities &amp; competitions.</p>
+    </div>
+  </div>
+
+  <div class="rg-kpis" id="kpis" aria-label="Summary">
+    <div class="rg-kpi"><b id="k-total">—</b><span id="k-total-l">Total registrations</span></div>
+    <div class="rg-kpi"><b id="k-flats">—</b><span id="k-flats-l">Flats participating</span></div>
+    <div class="rg-kpi"><b id="k-acts">—</b><span id="k-acts-l">Active events</span></div>
+  </div>
+
+  <div class="b-controls">
+    <div class="f-badges" id="r-filters" role="group" aria-label="Filter by activity"></div>
+
+    <div class="b-bar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="r-search" placeholder="Search flat, name or phone" aria-label="Search registrations">
+      </div>
+      <div class="sort-wrap">
+        <button type="button" class="sort-btn" id="sort-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Sort registrations">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+          <span class="sort-lbl" id="sort-lbl">Latest first</span>
+        </button>
+        <div class="sort-menu hidden" id="sort-menu" role="menu" aria-label="Sort order">
+          <button type="button" role="menuitemradio" data-sort="latest" aria-checked="true"><span>Latest first</span><i>✓</i></button>
+          <button type="button" role="menuitemradio" data-sort="oldest" aria-checked="false"><span>Oldest first</span><i>✓</i></button>
+          <button type="button" role="menuitemradio" data-sort="flat-asc" aria-checked="false"><span>Flat number (A → Z)</span><i>✓</i></button>
+          <button type="button" role="menuitemradio" data-sort="flat-desc" aria-checked="false"><span>Flat number (Z → A)</span><i>✓</i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="act-banner" class="hidden"></div>
+  <div class="b-meta" id="r-meta"></div>
+  <div id="r-list">
+    <div class="state-card"><p>Loading registrations…</p></div>
+  </div>
+</main>
+
+<script src="content/site.js?v=20261218a"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const { $, $$, esc, download, toast } = P;
+  const SITE = window.SITE || { events: [], festival: { days: [] } };
+  const TZ = { timeZone: 'Asia/Kolkata' };
+  const SHEET_ID = '1EDYh0vjCblbDBir7OMN97C17mnLKDSZdK-zyUT_0U58';
+
+  // Activity metadata: emoji on left of filter label, Ancy's illustration frame, and subtle harmonious palette.
+  const ACT_META = {
+    'Bhogi': {
+      id: 'bhogi', emoji: '🔥', label: 'Bhogi',
+      art: 'assets/img/bhogi/15.webp',
+      ac: '#9c451e', stub: '#faeee3', paper: '#fffdfa', pill: '#f7e4d4', border: '#ead5c3'
+    },
+    'Pongal cook-off': {
+      id: 'pongal', emoji: '🍲', label: 'Pongal cook-off',
+      art: 'assets/img/pongal/15.webp',
+      ac: '#884a22', stub: '#f8efe1', paper: '#fffdf9', pill: '#f4e5cf', border: '#e7d7bf'
+    },
+    'Kids workshop': {
+      id: 'kids', emoji: '🎨', label: 'Kids workshop',
+      art: 'assets/img/kids.webp',
+      ac: '#2c5a3f', stub: '#edf5ec', paper: '#fbfefb', pill: '#dfeee0', border: '#cfe0d0'
+    },
+    'Uriadi': {
+      id: 'uriadi', emoji: '🏺', label: 'Uriadi',
+      art: 'assets/img/uri/3.webp',
+      ac: '#7a3a25', stub: '#f8ece4', paper: '#fffcfa', pill: '#f2ded2', border: '#e7cfc1'
+    },
+    'Harvest experience': {
+      id: 'harvest', emoji: '🌱', label: 'Harvest experience',
+      art: 'assets/img/plant/15.webp',
+      ac: '#2f5425', stub: '#eef5e7', paper: '#fcfefb', pill: '#e1eed7', border: '#d2e1c7'
+    },
+    'Rangoli': {
+      id: 'rangoli', emoji: '🌸', label: 'Rangoli',
+      art: 'assets/img/kolam/final.webp',
+      ac: '#8f3948', stub: '#faeeef', paper: '#fffcfd', pill: '#f4dde0', border: '#e8cdd1'
+    },
+    'Kite challenge': {
+      id: 'kites', emoji: '🪁', label: 'Kite challenge',
+      art: 'assets/img/kite-detail.webp',
+      ac: '#4f3f78', stub: '#f0edf8', paper: '#fdfcff', pill: '#e4dff3', border: '#d5cee9'
+    },
+    'Performers': {
+      id: 'cultural', emoji: '🎭', label: 'Performers',
+      art: 'assets/img/dj/00.webp',
+      ac: '#76385b', stub: '#f7ecf2', paper: '#fffcfe', pill: '#f0dbe7', border: '#e4cad9'
+    },
+    'Feast': {
+      id: 'feast', emoji: '🍃', label: 'Feast',
+      art: 'assets/img/feast/15.webp',
+      ac: '#2b3f1d', stub: '#eef3e7', paper: '#fcfef9', pill: '#dfe9d4', border: '#d0dec2'
+    }
+  };
+
+  const KNOWN_TABS = [
+    { name: 'Bhogi', gid: '1114717210' },
+    { name: 'Pongal cook-off', gid: '745452991' },
+    { name: 'Kids workshop', gid: '526757217' },
+    { name: 'Uriadi', gid: '186787656' },
+    { name: 'Harvest experience', gid: '2036867319' },
+    { name: 'Rangoli', gid: '303330862' },
+    { name: 'Kite challenge', gid: '88864513' },
+    { name: 'Performers', gid: '1175159325' }
+  ];
+
+  const SORT_NAMES = {
+    'latest': 'Latest first',
+    'oldest': 'Oldest first',
+    'flat-asc': 'Flat A → Z',
+    'flat-desc': 'Flat Z → A'
+  };
+
+  const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+
+  const initParam = new URLSearchParams(location.search).get('activity') || 'all';
+  let curFilter = initParam;
+  let curSort = 'latest';
+  let sheets = [];
+  let entries = [];
+  let loadedOnce = false;
+  let busy = false;
+
+  function metaFor(sheetName) {
+    if (ACT_META[sheetName]) return ACT_META[sheetName];
+    const ev = (SITE.events || []).find(e => e.form && e.form.sheet === sheetName);
+    return {
+      id: ev ? ev.id : sheetName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      emoji: '📋',
+      label: sheetName,
+      art: 'assets/img/pongal/15.webp',
+      ac: '#304333', stub: '#f3efe4', paper: '#fffdf9', pill: '#e7e2d3', border: '#dfd7c5'
+    };
+  }
+
+  function siteEventFor(sheetName) {
+    const m = metaFor(sheetName);
+    return (SITE.events || []).find(e => e.id === m.id || (e.form && e.form.sheet === sheetName)) || null;
+  }
+
+  function normFlat(raw) {
+    const s = String(raw || '').trim().toUpperCase();
+    if (!s) return '';
+    const compact = s.replace(/[\s\-./]+/g, '');
+    const m = /^([A-Z])(\d{1,4})$/.exec(compact);
+    if (m) return m[1] + m[2].padStart(3, '0');
+    return compact || s;
+  }
+
+  function flatSortKey(door) {
+    const k = normFlat(door).replace(/[^A-Z0-9]/g, '');
+    const m = k.match(/^([A-Z]+)(\d+)$/);
+    return m ? m[1].padEnd(4, ' ') + m[2].padStart(6, '0') : (k || 'ZZZZ999999');
+  }
+
+  function fmtPhone(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return { display: '', tel: '' };
+    const digits = s.replace(/\D/g, '');
+    const ten = digits.length === 10 ? digits : (digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : (digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : ''));
+    if (ten) {
+      return { display: `${ten.slice(0, 5)} ${ten.slice(5)}`, tel: `+91${ten}` };
+    }
+    return { display: s, tel: digits ? `+${digits}` : '' };
+  }
+
+  function fmtWhen(iso, raw) {
+    if (iso) {
+      const d = new Date(iso);
+      if (!isNaN(d.getTime())) {
+        const day = d.toLocaleDateString('en-GB', { ...TZ, day: 'numeric', month: 'short' });
+        const tm = d.toLocaleTimeString('en-IN', { ...TZ, hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+        return `${day}, ${tm}`;
+      }
+    }
+    return raw || '';
+  }
+
+  function fmtStamp(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    return 'Updated ' + d.toLocaleTimeString('en-IN', { ...TZ, hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+  }
+
+  // Picks the primary card headline and which field key (if any) it came from so we don't duplicate it verbatim below.
+  function pickHeadline(sheetName, fields) {
+    const get = k => String(fields[k] || '').trim();
+    if (get("Child's name")) {
+      return { title: get("Child's name"), tag: 'Child', usedKey: "Child's name" };
+    }
+    if (get('Team name')) {
+      const tn = get('Team name');
+      return { title: tn, tag: /\bteam\b/i.test(tn) ? '' : 'Team', usedKey: 'Team name' };
+    }
+    if (get('Your name')) {
+      return { title: get('Your name'), tag: '', usedKey: 'Your name' };
+    }
+    if (get('Parent or guardian name')) {
+      return { title: get('Parent or guardian name'), tag: '', usedKey: 'Parent or guardian name' };
+    }
+    if (get('Contact person') && !/^\+?\d[\d\s-]{7,}$/.test(get('Contact person'))) {
+      return { title: get('Contact person'), tag: 'Contact', usedKey: 'Contact person' };
+    }
+    if (get('Participant 1')) {
+      return { title: `${get('Participant 1')} & team`, tag: '', usedKey: '' };
+    }
+    const firstKey = Object.keys(fields).find(k => !/flat|phone/i.test(k) && get(k));
+    if (firstKey) return { title: get(firstKey), tag: '', usedKey: firstKey };
+    return { title: normFlat(get('Flat number')) ? `Flat ${normFlat(get('Flat number'))}` : 'Registration', tag: '', usedKey: '' };
+  }
+
+  // Builds quick summary pills for the top-left of a card (alongside the full fields grid below).
+  function quickPills(sheetName, fields) {
+    const pills = [];
+    const get = k => String(fields[k] || '').trim();
+    if (get('Registering as')) pills.push(get('Registering as'));
+    if (get("Child's age")) pills.push(`Age ${get("Child's age")}`);
+    if (get('What will you perform?')) pills.push(get('What will you perform?'));
+    if (get('Solo or group?')) pills.push(get('Solo or group?'));
+    if (sheetName === 'Bhogi' && (get('Adults') || get('Kids'))) {
+      const a = +get('Adults') || 0, k = +get('Kids') || 0;
+      if (a + k > 0) pills.push(`${a + k} attending`);
+    }
+    if (sheetName === 'Harvest experience' && get('Number of kids')) {
+      const k = +get('Number of kids') || 0;
+      if (k > 0) pills.push(`${k} kid${k === 1 ? '' : 's'}`);
+    }
+    if (sheetName === 'Kite challenge') pills.push('Team of 3');
+    return pills.slice(0, 2);
+  }
+
+  // Converts raw sheets response into flat normalised entry objects.
+  function buildEntries(sheetList) {
+    const all = [];
+    for (const sh of sheetList) {
+      const m = metaFor(sh.sheet);
+      const ev = siteEventFor(sh.sheet);
+      const cols = sh.columns && sh.columns.length ? sh.columns : [];
+      for (const r of (sh.rows || [])) {
+        const f = r.fields || {};
+        const rawFlat = f['Flat number'] || '';
+        const flat = normFlat(rawFlat);
+        const rawPhone = f['Phone number'] || '';
+        const ph = fmtPhone(rawPhone);
+        const head = pickHeadline(sh.sheet, f);
+        const pills = quickPills(sh.sheet, f);
+
+        // Collect ALL non-empty fields of this entry (preserving sheet column order)
+        const fieldKeys = cols.length ? cols.slice() : Object.keys(f);
+        Object.keys(f).forEach(k => { if (!fieldKeys.includes(k)) fieldKeys.push(k); });
+
+        const kv = [];
+        for (const k of fieldKeys) {
+          const val = String(f[k] == null ? '' : f[k]).trim();
+          if (!val) continue;
+          if (k === head.usedKey) continue;
+          if (/^phone\s*number$/i.test(k)) continue; // rendered in card footer with call link
+          if (/^flat\s*number$/i.test(k)) {
+            if (val.toUpperCase().replace(/[\s\-./]+/g, '') === flat.replace(/^([A-Z])0+/, '$1') || normFlat(val) === flat) continue;
+          }
+          const wide = val.length > 26 || /\n|,/.test(val) || /members|others|know|names/i.test(k);
+          kv.push({ key: k, val, wide });
+        }
+
+        // For 3-field sign-up forms (e.g. Uriadi: Name, Flat, Phone), show flat + event schedule so every card feels complete
+        if (!kv.length) {
+          if (flat) kv.push({ key: 'Flat number', val: flat, wide: false });
+          if (ev && (ev.start || ev.venue)) {
+            kv.push({ key: 'When & where', val: [ev.start && ev.end ? `${ev.start}–${ev.end}` : ev.start, ev.venue].filter(Boolean).join(' · '), wide: false });
+          }
+        }
+
+        const tsMs = r.submittedAt ? Date.parse(r.submittedAt) : 0;
+        const searchBlob = [
+          sh.sheet, m.label, flat, rawFlat, rawPhone, ph.display, head.title,
+          ...Object.values(f)
+        ].join(' ').toLowerCase();
+
+        all.push({
+          uid: `${sh.sheet}:${r.rowNo}`,
+          sheet: sh.sheet,
+          actId: m.id,
+          meta: m,
+          rowNo: r.rowNo,
+          submittedAt: r.submittedAt || '',
+          submittedRaw: r.submittedRaw || '',
+          ts: Number.isFinite(tsMs) ? tsMs : 0,
+          flat,
+          rawFlat,
+          phone: ph,
+          rawPhone,
+          title: head.title,
+          titleTag: head.tag,
+          pills,
+          fields: f,
+          kv,
+          searchBlob
+        });
+      }
+    }
+    return all;
+  }
+
+  function matchAct(filterVal, shName) {
+    if (!filterVal || filterVal === 'all') return true;
+    const m = metaFor(shName);
+    return filterVal === shName || filterVal === m.id;
+  }
+
+  function canonicalFilter(val) {
+    if (!val || val === 'all') return 'all';
+    const hit = sheets.find(s => s.sheet === val || metaFor(s.sheet).id === val);
+    return hit ? metaFor(hit.sheet).id : 'all';
+  }
+
+  function syncUrl() {
+    const u = new URL(location.href);
+    if (curFilter && curFilter !== 'all') u.searchParams.set('activity', curFilter);
+    else u.searchParams.delete('activity');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }
+
+  function renderKpis(scopeEntries) {
+    const isAll = curFilter === 'all';
+    const list = isAll ? entries : scopeEntries;
+    const flats = new Set(list.map(e => e.flat).filter(Boolean));
+    $('#k-total').textContent = list.length.toLocaleString('en-IN');
+    $('#k-total-l').textContent = isAll ? 'Total registrations' : 'Registrations';
+    $('#k-flats').textContent = flats.size.toLocaleString('en-IN');
+    $('#k-flats-l').textContent = 'Flats participating';
+
+    if (isAll) {
+      const activeCnt = sheets.filter(s => (s.rows || []).length > 0).length;
+      $('#k-acts').textContent = `${activeCnt} / ${sheets.length}`;
+      $('#k-acts-l').textContent = 'Activities with sign-ups';
+    } else {
+      const sh = sheets.find(s => matchAct(curFilter, s.sheet));
+      const stat = activityRollup(sh ? sh.sheet : '', list);
+      $('#k-acts').textContent = stat.val;
+      $('#k-acts-l').textContent = stat.label;
+    }
+  }
+
+  function activityRollup(sheetName, list) {
+    const sumField = k => list.reduce((n, e) => n + (parseInt(e.fields[k], 10) || 0), 0);
+    if (sheetName === 'Bhogi') {
+      const a = sumField('Adults'), k = sumField('Kids');
+      return { val: String(a + k), label: `People (${a} adults · ${k} kids)` };
+    }
+    if (sheetName === 'Harvest experience') {
+      const k = sumField('Number of kids'), a = sumField('Adults coming along');
+      return { val: String(k), label: `Kids (${a} adults along)` };
+    }
+    if (sheetName === 'Performers') {
+      const p = list.reduce((n, e) => n + (parseInt(e.fields['Number of performers'], 10) || 1), 0);
+      return { val: String(p), label: 'Total performers' };
+    }
+    if (sheetName === 'Pongal cook-off') {
+      const teams = list.filter(e => /team/i.test(e.fields['Registering as'] || '')).length;
+      const indiv = list.length - teams;
+      return { val: `${teams}T · ${indiv}I`, label: 'Teams · Individuals' };
+    }
+    if (sheetName === 'Kite challenge') {
+      return { val: String(list.length * 3), label: 'Participants (3 / team)' };
+    }
+    if (sheetName === 'Kids workshop') {
+      return { val: String(list.length), label: 'Children registered' };
+    }
+    const ev = siteEventFor(sheetName);
+    return { val: ev ? `Day ${ev.day}` : '—', label: ev ? (ev.start || 'Schedule') : 'Festival activity' };
+  }
+
+  function renderFilters() {
+    const total = entries.length;
+    const btns = [
+      `<button type="button" class="f-badge" data-act="all" aria-pressed="${curFilter === 'all'}"><span class="emo" aria-hidden="true">✨</span><span>All</span><span class="cnt">${total}</span></button>`
+    ];
+    for (const sh of sheets) {
+      const m = metaFor(sh.sheet);
+      const cnt = (sh.rows || []).length;
+      const active = curFilter === m.id;
+      btns.push(
+        `<button type="button" class="f-badge" data-act="${esc(m.id)}" style="--ac:${m.ac}" aria-pressed="${active}">` +
+        `<span class="emo" aria-hidden="true">${m.emoji}</span>` +
+        `<span>${esc(m.label)}</span>` +
+        `<span class="cnt">${cnt}</span></button>`
+      );
+    }
+    $('#r-filters').innerHTML = btns.join('');
+  }
+
+  function renderBanner() {
+    const box = $('#act-banner');
+    if (curFilter === 'all') {
+      box.className = 'hidden';
+      box.innerHTML = '';
+      return;
+    }
+    const sh = sheets.find(s => matchAct(curFilter, s.sheet));
+    if (!sh) { box.className = 'hidden'; return; }
+    const m = metaFor(sh.sheet);
+    const ev = siteEventFor(sh.sheet);
+    const dayObj = ev && (SITE.festival && SITE.festival.days || []).find(d => d.n === ev.day);
+    const bits = [];
+    if (dayObj) bits.push(dayObj.short || dayObj.date);
+    if (ev && ev.start) bits.push(ev.end ? `${ev.start} – ${ev.end}` : ev.start);
+    if (ev && ev.venue) bits.push(ev.venue);
+    box.className = 'act-banner';
+    box.style.setProperty('--ac', m.ac);
+    box.style.setProperty('--ac-stub', m.stub);
+    box.innerHTML = `
+      <div class="act-banner-art"><img src="${esc(m.art)}" alt=""></div>
+      <div class="act-banner-body">
+        <div class="act-banner-top">
+          <h2>${m.emoji} ${esc(ev ? ev.name : m.label)}</h2>
+          ${ev ? `<a class="act-banner-link" href="/#event-${esc(ev.id)}">Event details →</a>` : ''}
+        </div>
+        ${bits.length ? `<p class="act-banner-meta">${esc(bits.join(' · '))}</p>` : ''}
+      </div>`;
+  }
+
+  function renderCard(e) {
+    const m = e.meta;
+    const ev = siteEventFor(e.sheet);
+    const dayLabel = ev ? `Day ${ev.day}` : 'Sangamam';
+    const styleVars = `--ac:${m.ac};--ac-stub:${m.stub};--ac-paper:${m.paper};--ac-pill:${m.pill};--ac-border:${m.border}`;
+    const flatBadge = e.flat
+      ? `<span class="rc-st-flat" title="Flat ${esc(e.rawFlat || e.flat)}">${esc(e.flat)}</span>`
+      : `<span class="rc-st-flat muted-flat">#${e.rowNo - 1}</span>`;
+
+    const pillsHtml = e.pills.map(p => `<span class="rc-pill">${esc(p)}</span>`).join('');
+    const fieldsHtml = e.kv.length
+      ? `<div class="rc-fields">${e.kv.map(f => `<div class="rc-f${f.wide ? ' wide' : ''}"><span class="rc-fk">${esc(f.key)}</span><span class="rc-fv">${esc(f.val)}</span></div>`).join('')}</div>`
+      : '';
+
+    const phoneHtml = e.phone.display
+      ? (e.phone.tel
+        ? `<a class="rc-phone" href="tel:${esc(e.phone.tel)}">${PHONE_SVG}<span>${esc(e.phone.display)}</span></a>`
+        : `<span class="rc-phone">${PHONE_SVG}<span>${esc(e.phone.display)}</span></span>`)
+      : '<span></span>';
+
+    const whenTxt = fmtWhen(e.submittedAt, e.submittedRaw);
+
+    return `<article class="rc" style="${styleVars}" aria-label="${esc(m.label)} registration, ${esc(e.title)}">
+      <div class="rc-stub">
+        <span class="rc-st-day">${esc(dayLabel)}</span>
+        <div class="rc-art-wrap"><img src="${esc(m.art)}" alt="${esc(m.label)}" decoding="async"></div>
+        ${flatBadge}
+      </div>
+      <div class="rc-body">
+        <div>
+          <div class="rc-top">
+            <div class="rc-tags">
+              <span class="rc-kind"><span class="emo" aria-hidden="true">${m.emoji}</span><span>${esc(m.label)}</span></span>
+              ${pillsHtml}
+            </div>
+            ${e.flat ? `<span class="rc-row-no">Flat ${esc(e.flat)}</span>` : `<span class="rc-row-no">#${e.rowNo - 1}</span>`}
+          </div>
+          <div class="rc-who" style="margin-top:6px">
+            <h3 class="rc-name">${esc(e.title)}${e.titleTag ? `<small>${esc(e.titleTag)}</small>` : ''}</h3>
+          </div>
+        </div>
+        ${fieldsHtml}
+        <div class="rc-foot">
+          ${phoneHtml}
+          ${whenTxt ? `<span class="rc-when">${esc(whenTxt)}</span>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function filteredEntries() {
+    const q = $('#r-search').value.trim().toLowerCase();
+    const scope = entries.filter(e => matchAct(curFilter, e.sheet));
+    const list = q ? scope.filter(e => e.searchBlob.includes(q)) : scope.slice();
+
+    list.sort((a, b) => {
+      if (curSort === 'oldest') return (a.ts - b.ts) || (a.rowNo - b.rowNo);
+      if (curSort === 'flat-asc') return flatSortKey(a.flat).localeCompare(flatSortKey(b.flat)) || (b.ts - a.ts);
+      if (curSort === 'flat-desc') return flatSortKey(b.flat).localeCompare(flatSortKey(a.flat)) || (b.ts - a.ts);
+      return (b.ts - a.ts) || (b.rowNo - a.rowNo);
+    });
+    return { scope, list, q };
+  }
+
+  function render() {
+    curFilter = canonicalFilter(curFilter);
+    renderFilters();
+    renderBanner();
+    const { scope, list, q } = filteredEntries();
+    renderKpis(scope);
+
+    const sh = curFilter === 'all' ? null : sheets.find(s => matchAct(curFilter, s.sheet));
+    const actName = sh ? metaFor(sh.sheet).label : 'all activities';
+
+    $('#r-meta').innerHTML = `<span>Showing <b>${list.length}</b> ${list.length === 1 ? 'entry' : 'entries'}${curFilter !== 'all' ? ` in <b>${esc(actName)}</b>` : ''} · ${esc(SORT_NAMES[curSort])}</span>` +
+      (q ? `<button type="button" class="btn line small" id="clr-q" style="min-height:30px;padding:0 10px;font-size:12.5px">Clear search</button>` : '');
+
+    if ($('#clr-q')) $('#clr-q').onclick = () => { $('#r-search').value = ''; render(); };
+
+    if (!list.length) {
+      const ev = sh ? siteEventFor(sh.sheet) : null;
+      $('#r-list').innerHTML = `<div class="state-card">
+        <h3>${q ? 'No matching registrations' : `No sign-ups for ${esc(actName)} yet`}</h3>
+        <p>${q ? 'Try a different flat number, name or activity filter.' : 'New registrations from the website appear here automatically as residents sign up.'}</p>
+        ${!q && ev ? `<p style="margin-top:12px"><a class="btn line small" href="/#register-${esc(ev.id)}">Open ${esc(metaFor(sh.sheet).label)} form →</a></p>` : ''}
+      </div>`;
+      return;
+    }
+
+    $('#r-list').innerHTML = `<div class="cards-grid">${list.map(renderCard).join('')}</div>`;
+  }
+
+  // Client-side direct Google Sheet gviz fallback if /api/pgl?registrations=1 is unreachable.
+  async function fetchDirectFromSheet() {
+    const pad2 = n => String(n).padStart(2, '0');
+    const parseTs = c => {
+      if (!c) return { iso: '', raw: '' };
+      const raw = String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim();
+      const v = String(c.v != null ? c.v : '').trim();
+      const dm = /^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/.exec(v);
+      if (dm) {
+        const [, y, m0, d, H = '0', M = '0', S = '0'] = dm;
+        return { iso: `${y}-${pad2(+m0 + 1)}-${pad2(+d)}T${pad2(+H)}:${pad2(+M)}:${pad2(+S)}+05:30`, raw };
+      }
+      return { iso: '', raw };
+    };
+    const cellTxt = c => {
+      if (!c) return '';
+      let s = c.f != null && String(c.f).trim() !== '' ? String(c.f) : (c.v != null ? String(c.v) : '');
+      s = s.trim();
+      if (s.startsWith("'") && /^[=+\-@]/.test(s.slice(1))) s = s.slice(1);
+      return s;
+    };
+    const out = await Promise.all(KNOWN_TABS.map(async t => {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&gid=${t.gid}`);
+      const txt = await r.text();
+      const m = /setResponse\(([\s\S]*)\);\s*$/.exec(txt);
+      const p = JSON.parse(m[1]);
+      const rawCols = p.table.cols || [];
+      const cols = rawCols.map((c, i) => String(c.label || '').trim() || `Column ${i + 1}`);
+      const rows = [];
+      (p.table.rows || []).forEach((tr, idx) => {
+        const cells = tr.c || [];
+        let submittedAt = '', submittedRaw = '', has = false;
+        const fields = {};
+        cols.forEach((col, ci) => {
+          if (/^submitted\s*at$/i.test(col)) {
+            const ts = parseTs(cells[ci]);
+            submittedAt = ts.iso; submittedRaw = ts.raw;
+            return;
+          }
+          if (/^column\s+\d+$/i.test(col) && !cellTxt(cells[ci])) return;
+          const val = cellTxt(cells[ci]);
+          if (val) has = true;
+          fields[col] = val;
+        });
+        if (has) rows.push({ rowNo: idx + 2, submittedAt, submittedRaw, fields });
+      });
+      return {
+        sheet: t.name,
+        gid: t.gid,
+        columns: cols.filter(c => !/^submitted\s*at$/i.test(c) && !/^column\s+\d+$/i.test(c)),
+        rows
+      };
+    }));
+    return { ok: true, fetchedAt: new Date().toISOString(), sheets: out };
+  }
+
+  async function load(fresh = false) {
+    if (busy) return;
+    busy = true;
+    const rBtn = $('#refresh');
+    rBtn.classList.add('spin');
+    try {
+      const ep = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? '/api' : '/api/pgl';
+      let data = null;
+      try {
+        const res = await fetch(`${ep}?registrations=1${fresh ? '&fresh=1' : ''}`, { cache: 'no-store' });
+        if (res.ok) data = await res.json();
+      } catch (e) { }
+      if (!data || !data.ok) {
+        data = await fetchDirectFromSheet();
+      }
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Could not load registrations');
+
+      sheets = data.sheets || [];
+      entries = buildEntries(sheets);
+      loadedOnce = true;
+
+      const st = $('#stamp');
+      st.textContent = fmtStamp(data.fetchedAt);
+      st.classList.remove('hidden');
+      render();
+      if (fresh) toast('Registrations updated');
+    } catch (err) {
+      if (!loadedOnce) {
+        $('#r-list').innerHTML = `<div class="state-card"><h3>Could not load registrations</h3><p>${esc(err.message || 'Please check your connection and try again.')}</p><p style="margin-top:12px"><button type="button" class="btn primary small" id="retry-btn">Try again</button></p></div>`;
+        if ($('#retry-btn')) $('#retry-btn').onclick = () => load(true);
+      } else {
+        toast('Could not refresh right now', 'bad');
+      }
+    } finally {
+      busy = false;
+      rBtn.classList.remove('spin');
+    }
+  }
+
+  // ---------- Interactions ----------
+  $('#r-filters').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    curFilter = b.dataset.act;
+    syncUrl();
+    render();
+  });
+
+  $('#r-search').addEventListener('input', () => render());
+
+  const sortBtn = $('#sort-btn'), sortMenu = $('#sort-menu');
+  sortBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = sortMenu.classList.toggle('hidden') === false;
+    sortBtn.setAttribute('aria-expanded', String(open));
+  });
+  sortMenu.addEventListener('click', e => {
+    const b = e.target.closest('[data-sort]');
+    if (!b) return;
+    curSort = b.dataset.sort;
+    $$('[data-sort]', sortMenu).forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    $('#sort-lbl').textContent = SORT_NAMES[curSort];
+    sortMenu.classList.add('hidden');
+    sortBtn.setAttribute('aria-expanded', 'false');
+    render();
+  });
+  document.addEventListener('click', e => {
+    if (!sortMenu.classList.contains('hidden') && !e.target.closest('.sort-wrap')) {
+      sortMenu.classList.add('hidden');
+      sortBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  $('#refresh').addEventListener('click', () => load(true));
+
+  $('#csv-btn').addEventListener('click', () => {
+    const { list } = filteredEntries();
+    if (!list.length) { toast('No rows to export'); return; }
+    const colSet = ['Activity', 'Submitted at', 'Flat (normalised)'];
+    for (const e of list) {
+      for (const k of Object.keys(e.fields)) {
+        if (!colSet.includes(k)) colSet.push(k);
+      }
+    }
+    const escCsv = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const lines = [colSet.map(escCsv).join(',')];
+    for (const e of list) {
+      const row = colSet.map(c => {
+        if (c === 'Activity') return e.sheet;
+        if (c === 'Submitted at') return e.submittedRaw || e.submittedAt;
+        if (c === 'Flat (normalised)') return e.flat;
+        return e.fields[c] || '';
+      });
+      lines.push(row.map(escCsv).join(','));
+    }
+    const slug = curFilter === 'all' ? 'all-activities' : curFilter;
+    download(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), `sangamam-registrations-${slug}.csv`);
+  });
+
+  // Gentle auto-refresh every 45s while visible so coordinators keep seeing live sign-ups
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && loadedOnce && !busy) load(false);
+  }, 45000);
+
+  load(false);
+})();
+</script>
+</body>
+</html>

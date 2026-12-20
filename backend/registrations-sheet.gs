@@ -47,6 +47,38 @@ function doPost(e) {
   }
 }
 
+function doGet() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheets = ss.getSheets().map(function (sh) {
+      var name = sh.getName();
+      var rows = sh.getDataRange().getValues();
+      if (!rows.length || rows[0][0] === '') return { sheet: name, columns: [], rows: [] };
+      var headers = rows[0].map(function (h) { return String(h || '').trim(); });
+      var out = [];
+      for (var i = 1; i < rows.length; i++) {
+        var r = rows[i], fields = {}, submittedAt = '', has = false;
+        for (var c = 0; c < headers.length; c++) {
+          var h = headers[c], v = r[c];
+          if (!h) continue;
+          if (/^submitted\s*at$/i.test(h)) {
+            submittedAt = v instanceof Date ? v.toISOString() : String(v || '');
+            continue;
+          }
+          var s = v == null ? '' : String(v).trim();
+          if (s) has = true;
+          fields[h] = s;
+        }
+        if (has) out.push({ rowNo: i + 1, submittedAt: submittedAt, fields: fields });
+      }
+      return { sheet: name, columns: headers.filter(function (h) { return h && !/^submitted\s*at$/i.test(h); }), rows: out };
+    });
+    return json({ ok: true, fetchedAt: new Date().toISOString(), sheets: sheets });
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  }
+}
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }

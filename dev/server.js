@@ -4,6 +4,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { pglCore } = require('../backend/core.js');
 const { generateVapidKeys, broadcastPush, subIdFor } = require('../backend/webpush.js');
+const { fetchRegistrations } = require('../backend/registrations.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DB = process.env.PGL_DB || path.join(__dirname, 'test-data.json');
@@ -84,6 +85,11 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify(demoStats(r)));
   }
+  if (req.method === 'GET' && /^\/api(\/pgl)?$/.test(pathname) && params.get('registrations')) {
+    return fetchRegistrations({ fresh: params.get('fresh') === '1' })
+      .then(d => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(d)); })
+      .catch(e => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: e.message })); });
+  }
   // /api = the pages; /api?sms=sms = pretend SMS forwarder (POST {"text": "..."})
   if (req.method === 'POST' && /^\/api(\/pgl)?$/.test(pathname)) {
     const sms = params.get('sms');
@@ -113,7 +119,7 @@ http.createServer((req, res) => {
   }
   let url = decodeURIComponent(pathname);
   if (url === '/contribute') url = '/pay';
-  if (/^\/(pay|status|admin|scan|stats|dashboard)$/.test(url)) url += '.html'; // clean URLs, same as vercel.json
+  if (/^\/(pay|status|admin|scan|stats|dashboard|registrations)$/.test(url)) url += '.html'; // clean URLs, same as vercel.json
   const file = path.join(ROOT, url.endsWith('/') ? url + 'index.html' : url);
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404, {'content-type': 'text/html; charset=utf-8'}); return res.end(fs.readFileSync(path.join(ROOT, '404.html'))); }
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
