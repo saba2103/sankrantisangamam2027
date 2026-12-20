@@ -11,7 +11,7 @@
 (function () {
   const P = window.P, C = window.PGL;
   if (!P || !C) return;
-  const { $, esc, rupees, api, upiLink, statusUrl, remember, toast } = P;
+  const { $, esc, rupees, api, upiLink, statusUrl, remember, toast, download, shareFile, isIOS } = P;
 
   const css = `
 .bk{text-align:left;color:var(--ink,#262d26);font-family:var(--sans,Figtree,system-ui,sans-serif)}
@@ -59,9 +59,13 @@
 .bk-md-desk{display:none}
 .bk-mob-qr{padding:18px 20px 14px}
 .bk-qr-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 16px 14px;background:#fff;border:1px solid #e7dcc6;border-radius:18px;text-align:center}
-.bk-qr-card svg{width:168px;height:168px;display:block}
+.bk-qr-card .bk-qr-svg{width:168px;height:168px;display:block}
 .bk-qr-t1{margin:0;font:700 15px/1.35 Figtree,sans-serif;color:#262d26}
 .bk-qr-t2{margin:2px 0 0;font:400 13px/1.4 Figtree,sans-serif;color:#5f6359}
+.bk-qr-save{margin-top:2px;min-height:40px;padding:0 16px;border-radius:10px;border:1.5px solid #d8cbb0;background:#fdf8ec;color:#233a2d;font:600 14.5px/1.2 Figtree,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.bk-qr-save:hover{background:#f5ecd8;border-color:#c6b594}
+.bk-qr-save[data-saved]{background:#ecf6ec;border-color:#b8d8b8;color:#2c5e2e}
+.bk-qr-save svg{width:16px;height:16px;flex:none}
 .bk-or{display:flex;align-items:center;gap:12px;margin:0 20px;color:#8a6b3c;font:600 13px/1 Figtree,sans-serif}
 .bk-or::before,.bk-or::after{content:"";flex:1;height:1px;background:#e2d8c3}
 .bk-md-ol{list-style:none;margin:0;padding:14px 20px 20px;display:flex;flex-direction:column;gap:18px}
@@ -98,7 +102,7 @@
   .bk-md-mob{display:none}
   .bk-md-desk{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:32px;padding:28px 32px 30px}
   .bk-qr-card{gap:14px;padding:22px 18px 20px;border-radius:20px}
-  .bk-qr-card svg{width:196px;height:196px}
+  .bk-qr-card .bk-qr-svg{width:196px;height:196px}
   .bk-qr-t1{font-size:15.5px}
   .bk-qr-t2{font-size:13.5px}
   .bk-desk-r{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -136,6 +140,7 @@
   };
 
   const icoCopy = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  const icoDownload = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v1.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>';
   const icoCheck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const icoWaBubble = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a7a3d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1.2-3.6A8 8 0 1 1 8.4 18.6z"/></svg>';
   const icoClose = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#304333" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -156,7 +161,78 @@
         c += w;
       }
     }
-    return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="196" height="196" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#ffffff"/><path d="${d}" fill="#1f2a22"/></svg>`;
+    return `<svg class="bk-qr-svg" viewBox="-2 -2 ${n + 4} ${n + 4}" width="196" height="196" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#ffffff"/><path d="${d}" fill="#1f2a22"/></svg>`;
+  }
+
+  function rrBox(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Crisp integer-aligned PNG card so GPay / PhonePe / Paytm gallery scan works every time
+  async function upiQrPngFile(o, link, summary) {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 150))]);
+      }
+    } catch (e) { }
+    const W = 880, H = 1040, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const sans = 'Figtree, system-ui, sans-serif', serif = 'Lora, Georgia, serif', mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+    ctx.fillStyle = '#fdf8ec';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    rrBox(ctx, 52, 44, W - 104, H - 88, 36);
+    ctx.fill();
+    ctx.strokeStyle = '#e7dcc6';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8a6b3c';
+    ctx.font = `700 20px ${sans}`;
+    ctx.fillText((C.eventTitle || 'Sankranti Sangamam 2027').toUpperCase(), W / 2, 108);
+
+    ctx.fillStyle = '#304333';
+    ctx.font = `600 60px ${serif}`;
+    ctx.fillText(`Pay ${rupees(o.amount)}`, W / 2, 176);
+
+    ctx.fillStyle = '#5f6359';
+    ctx.font = `500 25px ${sans}`;
+    ctx.fillText(summary, W / 2, 220, W - 160);
+
+    const q = window.qrcode(0, 'M'); q.addData(link); q.make();
+    const n = q.getModuleCount();
+    const cell = Math.floor(560 / n);
+    const qPx = cell * n;
+    const qx = Math.round((W - qPx) / 2), qy = 264 + Math.round((560 - qPx) / 2);
+    ctx.fillStyle = '#1f2a22';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (q.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, cell, cell);
+      }
+    }
+
+    ctx.fillStyle = '#262d26';
+    ctx.font = `600 24px ${mono}`;
+    ctx.fillText(`UPI ID: ${C.upiId}`, W / 2, 888, W - 160);
+
+    ctx.fillStyle = '#5f6359';
+    ctx.font = `500 22px ${sans}`;
+    ctx.fillText('Open from gallery in GPay, PhonePe or Paytm', W / 2, 932);
+
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const fname = `sankranti-upi-qr-${o.door}-${o.ref}.png`;
+    let file = null;
+    try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) { }
+    return { blob, file, fname };
   }
 
   let sheetCleanup = null;
@@ -185,6 +261,7 @@
     const summary = [feast ? `${o.meals} plate${o.meals > 1 ? 's' : ''}` : '', o.contribution ? `${rupees(o.contribution)} contribution` : ''].filter(Boolean).join(' + ') + ` · Flat ${o.door}`;
     const stepPayTitle = feast ? 'Pay now, feast later' : 'Pay this amount';
     const qrSvg = upiQrSvg(link, `UPI QR code to pay ${amt} to ${C.upiId}`);
+    const saveQrHtml = `<button type="button" class="bk-qr-save" data-save-qr>${icoDownload}<span>Save to gallery</span></button>`;
     const upiBoxHtml = `<div class="bk-upi-box"><p class="bk-upi-id">${esc(C.upiId)}</p><button type="button" class="bk-upi-btn" data-copy-upi>${icoCopy}<span>Copy</span></button></div>`;
 
     const ov = document.createElement('div');
@@ -208,6 +285,7 @@
               <p class="bk-qr-t1">Scan or screenshot to pay ${esc(amt)}</p>
               <p class="bk-qr-t2">Open from gallery in GPay, PhonePe or Paytm</p>
             </div>
+            ${saveQrHtml}
           </div>
         </div>
         <div class="bk-or" role="separator"><span>or</span></div>` : ''}
@@ -245,6 +323,7 @@
             <p class="bk-qr-t1">Scan with any UPI app</p>
             <p class="bk-qr-t2">GPay, PhonePe, Paytm and more</p>
           </div>
+          ${qrSvg ? saveQrHtml : ''}
         </div>
         <div class="bk-desk-r">
           <ol class="bk-md-ol">
@@ -302,6 +381,34 @@
     };
 
     $('#bk-sh-close', ov).onclick = closeSheet;
+    let qrFileProm = null;
+    const saveBtns = [...ov.querySelectorAll('[data-save-qr]')];
+    saveBtns.forEach(btn => {
+      btn.onclick = async () => {
+        if (!qrFileProm) qrFileProm = upiQrPngFile(o, link, summary);
+        const { blob, file, fname } = await qrFileProm;
+        if (isIOS && isIOS() && file && shareFile) {
+          try {
+            const shared = await shareFile(file, `UPI QR · ${amt} · Flat ${o.door}`);
+            if (!shared) download(blob, fname);
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+            download(blob, fname);
+          }
+        } else {
+          download(blob, fname);
+        }
+        saveBtns.forEach(b => {
+          clearTimeout(b._t);
+          b.setAttribute('data-saved', '');
+          b.innerHTML = `${icoCheck}<span>Saved to gallery</span>`;
+          b._t = setTimeout(() => {
+            b.removeAttribute('data-saved');
+            b.innerHTML = `${icoDownload}<span>Save to gallery</span>`;
+          }, 2400);
+        });
+      };
+    });
     const copyBtns = [...ov.querySelectorAll('[data-copy-upi]')];
     copyBtns.forEach(btn => {
       btn.onclick = async () => {
