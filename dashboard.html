@@ -81,7 +81,10 @@ main{max-width:1040px;padding:18px 16px 72px}
 .f-badge[data-f="booked"][aria-pressed=true]{background:var(--feast-bg);border-color:var(--feast-bg)}
 .f-badge[data-f="pending"][aria-pressed=true]{background:#9a6308;border-color:#9a6308}
 
-.b-meta{margin-top:12px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.b-meta{margin-top:12px;font-size:11.4px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
+.b-meta-tot{margin-left:auto;font-weight:700;font-size:12px;color:var(--olive);font-variant-numeric:tabular-nums;white-space:nowrap}
+.b-meta-pend{font-weight:600;color:#8a5a00;font-size:10.5px}
+@media(min-width:430px){.b-meta{font-size:13.5px;gap:6px 10px}.b-meta-tot{font-size:14px}.b-meta-pend{font-size:12.5px}}
 
 /* ---------- Horizontal Coupon Cards (Green = Feast, Brown = Contribution) ---------- */
 .cards-grid{display:grid;gap:12px;margin-top:12px}
@@ -701,9 +704,13 @@ main{max-width:1040px;padding:18px 16px 72px}
     $('#sort-btn').classList.toggle('active', bSort !== 'latest');
     $$('#sort-menu [data-sort]').forEach(btn => btn.setAttribute('aria-checked', String(btn.dataset.sort === bSort)));
 
-    const totalShownAmt = list.reduce((s, x) => s + x.amount, 0);
+    const paidShownAmt = list.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
+    const pendShownAmt = list.filter(x => x.status === 'pending').reduce((s, x) => s + x.amount, 0);
+    const totHtml = list.length
+      ? `<span class="b-meta-tot">${rupees(paidShownAmt)}${pendShownAmt ? ` <span class="b-meta-pend">(${rupees(pendShownAmt)} pending)</span>` : ''}</span>`
+      : '';
     $('#b-meta').innerHTML = ordersLoaded
-      ? `<span>Showing <b>${list.length}</b> ${list.length === 1 ? 'entry' : 'entries'} · ${SORT_NAMES[bSort]}</span><span>${list.length ? rupees(totalShownAmt) : ''}</span>`
+      ? `<span>Showing <b>${list.length}</b> ${list.length === 1 ? 'entry' : 'entries'} · ${SORT_NAMES[bSort]}</span>${totHtml}`
       : `<span>Loading bookings…</span>`;
 
     if (!ordersLoaded) {
