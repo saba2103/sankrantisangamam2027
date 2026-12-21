@@ -171,9 +171,11 @@ main{max-width:1040px;padding:18px 16px 72px}
 .d-pill[aria-selected=true] .d-sub{color:rgba(255,255,255,.82)}
 
 .day-sum{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 15px;display:grid;gap:12px}
-.day-sum-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.day-sum-top h3{font-size:19px}
-.day-sum-tot{font:700 15px/1.2 var(--sans);color:var(--olive);font-variant-numeric:tabular-nums}
+.day-sum-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 10px;flex-wrap:wrap}
+.day-sum-top h3{font-size:18.5px;line-height:1.2}
+.day-sum-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;text-align:right}
+.day-sum-tot{font:700 14.5px/1.2 var(--sans);color:var(--olive);font-variant-numeric:tabular-nums;white-space:nowrap}
+.day-sum-pend{font:600 12px/1.25 var(--sans);color:#8a5a00;font-variant-numeric:tabular-nums;white-space:nowrap}
 .day-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:380px){.day-cols{grid-template-columns:1fr}}
 .day-box{border-radius:12px;padding:11px 12px}
@@ -186,6 +188,7 @@ main{max-width:1040px;padding:18px 16px 72px}
 .day-box.feast .day-box-v{color:var(--feast-ink)}
 .day-box.contrib .day-box-v{color:var(--contrib-ink)}
 .day-box-s{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.day-box-pend{margin-top:3px;font:600 12px/1.3 var(--sans);color:#8a5a00;font-variant-numeric:tabular-nums}
 
 /* ---------- Stats tab (mirrors /stats) ---------- */
 .st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -823,12 +826,14 @@ main{max-width:1040px;padding:18px 16px 72px}
 
     const pills = days.map(d => {
       const arr = byDay.get(d) || [];
-      const amt = arr.reduce((s, x) => s + x.amount, 0);
-      return [d, fmtDayShort(d), `${arr.length} · ${rupees(amt)}`];
+      const paidArr = arr.filter(x => x.status === 'paid');
+      const paidAmt = paidArr.reduce((s, x) => s + x.amount, 0);
+      return [d, fmtDayShort(d), `${paidArr.length} · ${rupees(paidAmt)}`];
     });
     if (days.length > 1) {
-      const allAmt = allItems.reduce((s, x) => s + x.amount, 0);
-      pills.push(['all', 'All days', `${allItems.length} · ${rupees(allAmt)}`]);
+      const allPaid = allItems.filter(x => x.status === 'paid');
+      const allPaidAmt = allPaid.reduce((s, x) => s + x.amount, 0);
+      pills.push(['all', 'All days', `${allPaid.length} · ${rupees(allPaidAmt)}`]);
     }
     $('#acc-dates').innerHTML = pills.map(([k, top, sub]) =>
       `<button type="button" role="tab" class="d-pill" data-day="${esc(k)}" aria-selected="${selDate === k}"><span class="d-top">${esc(top)}</span><span class="d-sub">${esc(sub)}</span></button>`
@@ -840,29 +845,43 @@ main{max-width:1040px;padding:18px 16px 72px}
 
     const dFeast = dayItems.filter(x => x.kind === 'feast');
     const dContrib = dayItems.filter(x => x.kind === 'contribution');
-    const dFeastPaid = dFeast.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
-    const dFeastPend = dFeast.filter(x => x.status === 'pending').reduce((s, x) => s + x.amount, 0);
-    const dGuests = dFeast.reduce((s, x) => s + x.meals, 0);
-    const dContribPaid = dContrib.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
-    const dContribPend = dContrib.filter(x => x.status === 'pending').reduce((s, x) => s + x.amount, 0);
-    const dTotal = dayItems.reduce((s, x) => s + x.amount, 0);
+    const dFeastPaidList = dFeast.filter(x => x.status === 'paid');
+    const dFeastPendList = dFeast.filter(x => x.status === 'pending');
+    const dContribPaidList = dContrib.filter(x => x.status === 'paid');
+    const dContribPendList = dContrib.filter(x => x.status === 'pending');
+
+    const dFeastPaid = dFeastPaidList.reduce((s, x) => s + x.amount, 0);
+    const dFeastPend = dFeastPendList.reduce((s, x) => s + x.amount, 0);
+    const dPaidGuests = dFeastPaidList.reduce((s, x) => s + x.meals, 0);
+    const dContribPaid = dContribPaidList.reduce((s, x) => s + x.amount, 0);
+    const dContribPend = dContribPendList.reduce((s, x) => s + x.amount, 0);
+
+    const dPaidTotal = dFeastPaid + dContribPaid;
+    const dPaidCnt = dFeastPaidList.length + dContribPaidList.length;
+    const dPendTotal = dFeastPend + dContribPend;
+    const dPendCnt = dFeastPendList.length + dContribPendList.length;
 
     $('#acc-day-sum').innerHTML = `
       <div class="day-sum">
         <div class="day-sum-top">
           <h3>${esc(fmtDayLong(selDate))}</h3>
-          <span class="day-sum-tot">${dayItems.length} ${dayItems.length === 1 ? 'entry' : 'entries'} · ${rupees(dTotal)}</span>
+          <div class="day-sum-r">
+            <span class="day-sum-tot">${dPaidCnt} ${dPaidCnt === 1 ? 'entry' : 'entries'} · ${rupees(dPaidTotal)}</span>
+            ${dPendCnt ? `<span class="day-sum-pend">${dPendCnt} pending · ${rupees(dPendTotal)}</span>` : ''}
+          </div>
         </div>
         <div class="day-cols">
           <div class="day-box feast">
             <p class="day-box-k">Bookings</p>
-            <p class="day-box-v">${rupees(dFeastPaid + dFeastPend)}</p>
-            <p class="day-box-s">${dFeast.length} ${dFeast.length === 1 ? 'booking' : 'bookings'} · ${dGuests} ${dGuests === 1 ? 'guest' : 'guests'}${dFeastPend ? ` (${rupees(dFeastPend)} pending)` : ''}</p>
+            <p class="day-box-v">${rupees(dFeastPaid)}</p>
+            <p class="day-box-s">${dFeastPaidList.length} ${dFeastPaidList.length === 1 ? 'booking' : 'bookings'} · ${dPaidGuests} ${dPaidGuests === 1 ? 'guest' : 'guests'}</p>
+            ${dFeastPendList.length ? `<p class="day-box-pend">+ ${dFeastPendList.length} pending (${rupees(dFeastPend)})</p>` : ''}
           </div>
           <div class="day-box contrib">
             <p class="day-box-k">Contributions</p>
-            <p class="day-box-v">${rupees(dContribPaid + dContribPend)}</p>
-            <p class="day-box-s">${dContrib.length} ${dContrib.length === 1 ? 'contribution' : 'contributions'}${dContribPend ? ` (${rupees(dContribPend)} pending)` : ''}</p>
+            <p class="day-box-v">${rupees(dContribPaid)}</p>
+            <p class="day-box-s">${dContribPaidList.length} ${dContribPaidList.length === 1 ? 'contribution' : 'contributions'}</p>
+            ${dContribPendList.length ? `<p class="day-box-pend">+ ${dContribPendList.length} pending (${rupees(dContribPend)})</p>` : ''}
           </div>
         </div>
       </div>`;
