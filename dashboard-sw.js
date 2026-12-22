@@ -1,7 +1,29 @@
-// Service worker scoped strictly to /dashboard
-// Enables native 1-tap PWA installation + background Web Push notifications when residents tap "Yes, I've paid".
+// Service worker scoped strictly to /dashboard (v20261222b)
+// Enables native 1-tap PWA installation + background Web Push notifications when residents tap "Yes, I've paid",
+// and refreshes already-open PWA windows when a newly deployed service worker activates.
+let needsClientReload = false;
+
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    // Windows already controlled by an earlier SW version (empty on first-time install).
+    let priorWins = [];
+    try { priorWins = await self.clients.matchAll({ type: 'window' }); } catch (_) {}
+    await self.clients.claim();
+    if (priorWins.length) {
+      needsClientReload = true;
+      for (const w of priorWins) {
+        if (w.url && w.url.includes('/dashboard') && 'navigate' in w) {
+          try {
+            await w.navigate(w.url);
+            needsClientReload = false;
+          } catch (_) {}
+        }
+      }
+    }
+  })());
+});
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
@@ -47,7 +69,12 @@ self.addEventListener('notificationclick', e => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
       if (w.url && w.url.includes('/dashboard') && 'focus' in w) {
-        w.postMessage({ type: 'pgl-focus-refresh', ref: e.notification.data && e.notification.data.ref });
+        if (needsClientReload && 'navigate' in w) {
+          needsClientReload = false;
+          try { await w.navigate(w.url); } catch (_) {}
+        } else {
+          w.postMessage({ type: 'pgl-focus-refresh', ref: e.notification.data && e.notification.data.ref });
+        }
         return w.focus();
       }
     }

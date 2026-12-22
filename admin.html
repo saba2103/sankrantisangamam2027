@@ -134,10 +134,12 @@ dialog.wide-dlg{max-width:min(560px,95vw)}
 .ac-pick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .ac-pick{border:1px solid #dfd7c5;background:var(--soft);color:var(--olive);border-radius:999px;padding:4px 10px;font:600 12.5px/1.2 var(--sans);cursor:pointer}
 .ac-pick:hover{background:#e9e1cf;border-color:var(--olive)}
+#upd-btn{background:#2b6b37;border-color:#2b6b37;white-space:nowrap}
+@media(max-width:520px){.top:has(#upd-btn:not(.hidden)) #live-stamp{display:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="in"><a class="brand" href="/" aria-label="Sankranti Sangamam 2027 home"><img src="assets/img/logo-sangamam-720.webp" alt="Sankranti Sangamam 2027" width="97" height="44"></a><span class="sp"></span><small id="live-stamp">Payment desk</small><button class="btn line small hidden" id="logout">Lock</button></div></header>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="Sankranti Sangamam 2027 home"><img src="assets/img/logo-sangamam-720.webp" alt="Sankranti Sangamam 2027" width="97" height="44"></a><span class="sp"></span><button class="btn primary small hidden" type="button" id="upd-btn">↻ Update ready</button><small id="live-stamp">Payment desk</small><button class="btn line small hidden" id="logout">Lock</button></div></header>
 <main>
   <section id="login" class="card" style="max-width:420px;margin:40px auto">
     <h2>Payment desk</h2>
@@ -336,7 +338,14 @@ $('#login-f').onsubmit = async e => {
   await load(true);
 };
 $('#logout').onclick = () => { localStorage.removeItem('pgl-admin'); location.reload(); };
-$('#reload').onclick = () => load();
+$('#reload').onclick = () => {
+  if (admPendingBuild && performAdmReload(admPendingBuild)) return;
+  load(false, false, true);
+};
+$('#upd-btn').onclick = () => {
+  if (admPendingBuild) performAdmReload(admPendingBuild);
+  else location.reload();
+};
 $('#snd-btn').onclick = () => {
   admSoundOn = !admSoundOn;
   localStorage.setItem('pgl-admin-sound', admSoundOn ? '1' : '0');
@@ -352,9 +361,50 @@ async function loadLog(silent) { try { log = (await api('adminLog', { key })).lo
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } };
 
 let admLoading = false, admLastSig = '', admLastFetch = 0, admSeeded = false;
+let admSeenBuild = '', admPendingBuild = '';
 const admKnownSaidPaid = new Set();
 
-async function load(fromLogin, silent) {
+function isAdminBusyForReload() {
+  if (dlg.open) return true;
+  if ($('#next-bar').classList.contains('editing')) return true;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
+  if (($('#search').value || '').trim() || ($('#ac-search') && ($('#ac-search').value || '').trim())) return true;
+  return false;
+}
+
+function performAdmReload(nextBuild) {
+  if (!nextBuild) return false;
+  try {
+    if (sessionStorage.getItem('pgl-adm-reloaded-build') === nextBuild) {
+      admSeenBuild = nextBuild;
+      admPendingBuild = '';
+      $('#upd-btn').classList.add('hidden');
+      return false;
+    }
+    sessionStorage.setItem('pgl-adm-reloaded-build', nextBuild);
+  } catch (_) {}
+  location.reload();
+  return true;
+}
+
+function noteAdmBuild(b, forceNow) {
+  const next = String(b || '').trim();
+  if (!next) return false;
+  if (!admSeenBuild) {
+    admSeenBuild = next;
+    return false;
+  }
+  if (next === admSeenBuild) return false;
+  admPendingBuild = next;
+  if (forceNow || !isAdminBusyForReload()) {
+    return performAdmReload(next);
+  }
+  $('#upd-btn').classList.remove('hidden');
+  return false;
+}
+
+async function load(fromLogin, silent, manualRefresh) {
   if (admLoading) return;
   admLoading = true;
   try {
@@ -362,6 +412,8 @@ async function load(fromLogin, silent) {
     const res = await api('adminList', { key });
     if (res.upiId) C.upiId = res.upiId;
     admLastFetch = Date.now();
+    localStorage.setItem('pgl-admin', key);
+    if (noteAdmBuild(res.build, !!manualRefresh)) return;
     const incoming = res.orders || [];
     if (!admSeeded) {
       incoming.forEach(o => { if (o.saidPaidAt || o.status === 'paid') admKnownSaidPaid.add(o.ref); });
@@ -391,7 +443,6 @@ async function load(fromLogin, silent) {
     setNextNo(res);
     setDashInstalls(res);
     if (res.templates && window.PGLMessages && (!dlg.open)) PGLMessages.setOverrides(res.templates);
-    localStorage.setItem('pgl-admin', key);
     $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden');
     $('#live-stamp').innerHTML = '<i class="live-dot" aria-hidden="true"></i>Live · ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
     if (!silent || changed) {
@@ -400,7 +451,7 @@ async function load(fromLogin, silent) {
       if (view === 'log' && section !== 'accounts') loadLog(silent);
     }
   } catch (e) {
-    if (e.code === 'auth') { localStorage.removeItem('pgl-admin'); $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#live-stamp').textContent = 'Payment desk'; $('#login-err').textContent = fromLogin ? e.message : ''; }
+    if (e.code === 'auth') { localStorage.removeItem('pgl-admin'); $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#upd-btn').classList.add('hidden'); $('#live-stamp').textContent = 'Payment desk'; $('#login-err').textContent = fromLogin ? e.message : ''; }
     else if (!silent) toast(e.message, 'bad');
   } finally {
     admLoading = false;

@@ -1933,13 +1933,66 @@ main{max-width:1040px;padding:18px 16px 72px}
     });
   }
 
-  // ---------- Lock / Unlock & Realtime Data loading ----------
+  // ---------- Lock / Unlock, Auto-Reload on Deploy & Realtime Data loading ----------
   const LIVE_MS = 10000; // 10s foreground sync for Bookings & Accounts (never Stats)
   let loadingOrders = false;
   let lastOrdersSig = '';
   let lastFetchMs = 0;
+  let lastSwCheckMs = 0;
   let seededSaidPaid = false;
+  let seenBuild = '';
+  let pendingBuildReload = '';
   const knownSaidPaid = new Set();
+
+  function isDashboardBusyForReload() {
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
+    if (!$('#a2hs').classList.contains('hidden')) return true;
+    if (!$('#alerts-ov').classList.contains('hidden')) return true;
+    if (!$('#sort-menu').classList.contains('hidden')) return true;
+    if (!$('#da-sort-menu').classList.contains('hidden')) return true;
+    return false;
+  }
+
+  function performBuildReload(nextBuild) {
+    if (!nextBuild) return false;
+    try {
+      if (sessionStorage.getItem('pgl-reloaded-build') === nextBuild) {
+        seenBuild = nextBuild;
+        pendingBuildReload = '';
+        return false;
+      }
+      sessionStorage.setItem('pgl-reloaded-build', nextBuild);
+    } catch (_) {}
+    if (unlocked && curTab && curTab !== 'bookings' && location.hash !== '#' + curTab) {
+      history.replaceState(null, '', '#' + curTab);
+    }
+    location.reload();
+    return true;
+  }
+
+  function noteBuild(b, forceNow) {
+    const next = String(b || '').trim();
+    if (!next) return false;
+    if (!seenBuild) {
+      seenBuild = next;
+      return false;
+    }
+    if (next === seenBuild) return false;
+    pendingBuildReload = next;
+    if (forceNow || !isDashboardBusyForReload()) {
+      return performBuildReload(next);
+    }
+    return false;
+  }
+
+  function flushPendingReload() {
+    if (pendingBuildReload && !isDashboardBusyForReload()) {
+      performBuildReload(pendingBuildReload);
+    }
+  }
+  document.addEventListener('focusout', () => setTimeout(flushPendingReload, 80));
+  document.addEventListener('click', () => { if (pendingBuildReload) setTimeout(flushPendingReload, 80); });
 
   function setLocked(locked) {
     $('#login').classList.toggle('hidden', !locked);
@@ -1971,6 +2024,7 @@ main{max-width:1040px;padding:18px 16px 72px}
 
   async function loadOrders(opts) {
     const silent = !!(opts && opts.silent);
+    const forceReloadOnUpdate = !!(opts && opts.forceReloadOnUpdate);
     if (loadingOrders) return false;
     loadingOrders = true;
     try {
@@ -1981,6 +2035,8 @@ main{max-width:1040px;padding:18px 16px 72px}
       localStorage.setItem('pgl-dash', key);
       $('#login-err').textContent = '';
       setLocked(false);
+
+      if (noteBuild(r.build, forceReloadOnUpdate)) return true;
 
       const incoming = r.orders || [];
       if (!seededSaidPaid) {
@@ -2052,12 +2108,18 @@ main{max-width:1040px;padding:18px 16px 72px}
 
   setInterval(() => {
     if (!unlocked || document.visibilityState !== 'visible') return;
+    flushPendingReload();
     loadOrders({ silent: true });
   }, LIVE_MS);
 
   const syncOnWake = () => {
     if (!unlocked || document.visibilityState !== 'visible') return;
+    flushPendingReload();
     if (Date.now() - lastFetchMs > 3000) loadOrders({ silent: true });
+    if (Date.now() - lastSwCheckMs > 60000) {
+      lastSwCheckMs = Date.now();
+      swPromise.then(reg => { if (reg && reg.update) reg.update().catch(() => {}); });
+    }
     syncPushStatus({ allowAuto: true });
   };
   document.addEventListener('visibilitychange', syncOnWake);
@@ -2065,12 +2127,13 @@ main{max-width:1040px;padding:18px 16px 72px}
 
   async function refreshAll(manual) {
     if (!unlocked) return;
+    if (pendingBuildReload && performBuildReload(pendingBuildReload)) return;
     const btn = $('#refresh');
     btn.disabled = true;
     btn.classList.add('spin');
     try {
       await Promise.all([
-        loadOrders(),
+        loadOrders({ forceReloadOnUpdate: !!manual }),
         (curTab === 'stats' || statsLoaded) ? loadStats(true) : Promise.resolve()
       ]);
       if (manual && unlocked) toast('Dashboard refreshed');
