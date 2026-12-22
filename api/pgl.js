@@ -190,6 +190,7 @@ async function run(body, internal) {
       },
       subIdFor,
       queuePush: job => pushQueue.push(job),
+      buildId: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || '').slice(0, 12),
       now: () => new Date().toISOString(),
       random: () => crypto.randomInt(1 << 30) / (1 << 30),
       hmac: m => crypto.createHmac('sha256', process.env.SECRET).update(m).digest('base64url'),

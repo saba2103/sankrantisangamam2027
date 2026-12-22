@@ -38,7 +38,8 @@ const store = {
   getPushSubs: () => load().pushSubs || {},
   setPushSubs: m => { const d = load(); d.pushSubs = m || {}; save(d); },
   getAccounts: () => load().accounts || {},
-  setAccounts: a => { const d = load(); d.accounts = a || {}; save(d); }
+  setAccounts: a => { const d = load(); d.accounts = a || {}; save(d); },
+  getBuildId: () => load().buildId || process.env.DEV_BUILD_ID || 'dev-1'
 };
 const ensureVapid = () => {
   const d = load();
@@ -54,6 +55,7 @@ const handle = pglCore({
   ensureVapid,
   subIdFor,
   queuePush: job => pushQueue.push(job),
+  buildId: () => store.getBuildId(),
   now: () => new Date().toISOString(),
   random: () => crypto.randomInt(1 << 30) / (1 << 30),
   hmac: msg => crypto.createHmac('sha256', 'local-test-secret').update(msg).digest('base64url'),

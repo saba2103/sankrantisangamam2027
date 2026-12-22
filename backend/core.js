@@ -15,6 +15,7 @@ function pglCore(env) {
 
   function err(code, message) { var e = new Error(message); e.code = code; return e; }
   function str(v, max) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 60); }
+  function buildId() { return typeof env.buildId === 'function' ? str(env.buildId(), 24) : str(env.buildId, 24); }
   function doorKey(d) { return String(d || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function doorLabel(d) {
     // Canvas & Cove flat numbers look like C027: "c 27" / "c-027" / "C027" -> "C027". Other formats stay as typed, tidied.
@@ -445,13 +446,16 @@ function pglCore(env) {
     config: function () {
       var out = { mealPrice: S.mealPrice, teenPrice: tp(), minContribution: S.minContribution, eventCode: S.eventCode, templates: getTemplates() };
       if (upi()) out.upiId = upi();
+      if (buildId()) out.build = buildId();
       return out;
     },
 
     dashboardList: function (p) {
       requireKey(p && p.key, 'dashboard');
       var list = env.store.listOrders().filter(function (o) { return o.status !== 'cancelled'; });
-      return { orders: list.map(dashboardOrder).reverse(), accounts: computeAccountsView(), mealPrice: S.mealPrice, teenPrice: tp(), fetchedAt: env.now() };
+      var out = { orders: list.map(dashboardOrder).reverse(), accounts: computeAccountsView(), mealPrice: S.mealPrice, teenPrice: tp(), fetchedAt: env.now() };
+      if (buildId()) out.build = buildId();
+      return out;
     },
 
     dashboardAppPing: function (p) {
@@ -651,6 +655,7 @@ function pglCore(env) {
       var info = nextTokenInfo();
       var res = { orders: env.store.listOrders().map(adminOrder).reverse(), accounts: computeAccountsView(), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo, templates: getTemplates(), dashInstalls: dashInstallSummary() };
       if (upi()) res.upiId = upi();
+      if (buildId()) res.build = buildId();
       return res;
     },
 
