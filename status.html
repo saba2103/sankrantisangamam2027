@@ -228,13 +228,13 @@ async function load() {
       const { cv, blob, file } = await couponFile(o, o.token);
       const img = new Image(); img.className = 'coupon-img'; img.alt = `Feast coupon for ${o.name}, flat ${o.door}, ${o.meals} meals`; img.src = cv.toDataURL('image/png');
       const wa = waTicketLink(o.ref, viewKey);
-      $('#body').innerHTML = `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary" id="dl">Download ticket</button><button class="btn line" id="sh">Share</button>${wa ? `<a class="btn line" id="wa" href="${esc(wa)}" target="_blank" rel="noopener">Send to my WhatsApp</a>` : ''}</div>${wa ? '<p class="note" style="text-align:center">WhatsApp opens with a message typed in. Tap send and your ticket arrives in that chat.</p>' : ''}<div class="card"><span class="pill paid">Paid</span>${facts}</div>`;
+      $('#body').innerHTML = `<div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary" id="dl">Download coupon</button><button class="btn line" id="sh">Share</button>${wa ? `<a class="btn line" id="wa" href="${esc(wa)}" target="_blank" rel="noopener">Send to my WhatsApp</a>` : ''}</div>${wa ? '<p class="note" style="text-align:center">WhatsApp opens with a message typed in. Tap send and your coupon arrives in that chat.</p>' : ''}<div class="card"><span class="pill paid">Paid</span>${facts}</div>`;
       $('#body').prepend(img);
       if (C.demo) { const d = document.createElement('p'); d.className = 'note'; d.innerHTML = 'Demo: long-press the coupon to save it, or take a screenshot, then use <b>Scan from photo</b> in the Scanner tab. <button class="btn line small" id="cp">Copy coupon code</button>'; $('#body').append(d); $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(o.token); toast(o.token); } catch (e) { toast(o.token); } }; }
       $('#dl').onclick = () => download(blob, file.name);
       // Save it once automatically, the first time the ticket shows on this phone.
       const dlKey = 'pgl-dl2-' + o.ref + '-' + o.meals;
-      if (!localStorage.getItem(dlKey) && !C.demo) { localStorage.setItem(dlKey, '1'); setTimeout(() => { download(blob, file.name); toast('Ticket saved to your downloads'); }, 600); }
+      if (!localStorage.getItem(dlKey) && !C.demo) { localStorage.setItem(dlKey, '1'); setTimeout(() => { download(blob, file.name); toast('Coupon saved to your downloads'); }, 600); }
       // Keep a copy on the server so the WhatsApp bot can send this exact image.
       const upKey = 'pgl-up2-' + o.ref + '-' + o.meals;
       if (wa && !localStorage.getItem(upKey)) api('saveTicketImage', { ref: o.ref, viewKey, img: cv.toDataURL('image/jpeg', 0.88) }).then(() => localStorage.setItem(upKey, '1')).catch(() => {});
