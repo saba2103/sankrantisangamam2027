@@ -179,6 +179,268 @@ function pglCore(env) {
     };
   }
 
+  function personKey(s) { return str(s, 40).toLowerCase(); }
+  function normalizeAcctDate(d, prevDate) {
+    var raw = String(d == null ? '' : d).trim();
+    if (!raw) return prevDate || env.now();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      if (prevDate && !isNaN(Date.parse(prevDate))) {
+        var prevIst = new Date(Date.parse(prevDate) + 19800000).toISOString().slice(0, 10);
+        if (prevIst === raw) return prevDate;
+      }
+      var nowIso = env.now();
+      var todayIst = new Date(Date.parse(nowIso) + 19800000).toISOString().slice(0, 10);
+      if (raw === todayIst) return nowIso;
+      return new Date(raw + 'T12:00:00+05:30').toISOString();
+    }
+    var ms = Date.parse(raw);
+    return isNaN(ms) ? (prevDate || env.now()) : new Date(ms).toISOString();
+  }
+
+  function getAccountsState() {
+    var raw = (env.store.getAccounts && env.store.getAccounts()) || {};
+    var bHolder = str(raw.bookingHolder, 40) || 'Saba';
+    var cHolder = str(raw.contributionHolder, 40) || 'Saba';
+    var pMap = {}, pList = [];
+    function ensureP(name, adj, note) {
+      var clean = str(name, 40);
+      if (!clean) return '';
+      var k = personKey(clean);
+      if (!pMap[k]) {
+        pMap[k] = {
+          name: clean,
+          adjustment: isFinite(+adj) ? Math.round(+adj) : 0,
+          note: str(note, 160)
+        };
+        pList.push(pMap[k]);
+      } else {
+        if (adj != null && isFinite(+adj)) pMap[k].adjustment = Math.round(+adj);
+        if (note != null) pMap[k].note = str(note, 160);
+      }
+      return pMap[k].name;
+    }
+    if (Array.isArray(raw.people)) {
+      for (var i = 0; i < raw.people.length; i++) {
+        var rp = raw.people[i];
+        if (typeof rp === 'string') ensureP(rp, 0, '');
+        else if (rp && rp.name) ensureP(rp.name, rp.adjustment, rp.note);
+      }
+    } else {
+      ensureP('Saba', 0, '');
+    }
+    bHolder = ensureP(bHolder);
+    cHolder = ensureP(cHolder);
+
+    var transfers = [];
+    if (Array.isArray(raw.transfers)) {
+      for (var j = 0; j < raw.transfers.length; j++) {
+        var t = raw.transfers[j] || {};
+        var amtT = Math.round(+t.amount || 0);
+        var fromN = ensureP(t.from);
+        var toN = ensureP(t.to);
+        if (!t.id || !(amtT > 0) || !fromN || !toN || personKey(fromN) === personKey(toN)) continue;
+        transfers.push({
+          id: str(t.id, 16),
+          from: fromN,
+          to: toN,
+          amount: amtT,
+          date: t.date || t.createdAt || env.now(),
+          note: str(t.note, 160),
+          createdAt: t.createdAt || t.date || env.now(),
+          by: str(t.by, 30)
+        });
+      }
+    }
+
+    var expenses = [];
+    if (Array.isArray(raw.expenses)) {
+      for (var m = 0; m < raw.expenses.length; m++) {
+        var ex = raw.expenses[m] || {};
+        var amtE = Math.round(+ex.amount || 0);
+        var title = str(ex.title, 80);
+        var paidBy = ensureP(ex.paidBy);
+        if (!ex.id || !title || !(amtE > 0) || !paidBy) continue;
+        expenses.push({
+          id: str(ex.id, 16),
+          title: title,
+          category: str(ex.category, 32),
+          amount: amtE,
+          paidBy: paidBy,
+          date: ex.date || ex.createdAt || env.now(),
+          note: str(ex.note, 160),
+          createdAt: ex.createdAt || ex.date || env.now(),
+          by: str(ex.by, 30)
+        });
+      }
+    }
+
+    return {
+      bookingHolder: bHolder,
+      contributionHolder: cHolder,
+      people: pList,
+      transfers: transfers,
+      expenses: expenses
+    };
+  }
+
+  function saveAccountsState(st) {
+    if (env.store.setAccounts) {
+      env.store.setAccounts({
+        bookingHolder: st.bookingHolder,
+        contributionHolder: st.contributionHolder,
+        people: st.people,
+        transfers: st.transfers,
+        expenses: st.expenses
+      });
+    }
+  }
+
+  function ensureStatePerson(st, name) {
+    var clean = str(name, 40);
+    if (!clean) return '';
+    var k = personKey(clean);
+    for (var i = 0; i < st.people.length; i++) {
+      if (personKey(st.people[i].name) === k) return st.people[i].name;
+    }
+    st.people.push({ name: clean, adjustment: 0, note: '' });
+    return clean;
+  }
+
+  function computeAccountsView(stOpt) {
+    var st = stOpt || getAccountsState();
+    var allOrders = env.store.listOrders();
+    var feastTotal = 0, feastCount = 0, feastGuests = 0, feastLatestAt = '';
+    var contribTotal = 0, contribCount = 0, contribLatestAt = '';
+    for (var i = 0; i < allOrders.length; i++) {
+      var o = allOrders[i];
+      if (o.status !== 'paid') continue;
+      var ts = o.paidAt || o.createdAt || '';
+      if (+o.meals > 0) {
+        feastCount++;
+        feastGuests += +o.meals || 0;
+        feastTotal += Math.max(0, (+o.amount || 0) - (+o.contribution || 0));
+        if (ts > feastLatestAt) feastLatestAt = ts;
+      }
+      if (+o.contribution > 0) {
+        contribCount++;
+        contribTotal += +o.contribution || 0;
+        if (ts > contribLatestAt) contribLatestAt = ts;
+      }
+    }
+
+    var bkKey = personKey(st.bookingHolder);
+    var ctKey = personKey(st.contributionHolder);
+    var statsByKey = {};
+    for (var p = 0; p < st.people.length; p++) {
+      var per = st.people[p];
+      var pk = personKey(per.name);
+      statsByKey[pk] = {
+        name: per.name,
+        bookingIn: pk === bkKey ? feastTotal : 0,
+        contribIn: pk === ctKey ? contribTotal : 0,
+        collectionsIn: (pk === bkKey ? feastTotal : 0) + (pk === ctKey ? contribTotal : 0),
+        isBookingHolder: pk === bkKey,
+        isContributionHolder: pk === ctKey,
+        transfersIn: 0,
+        transfersOut: 0,
+        transfersCount: 0,
+        expensesPaid: 0,
+        expensesCount: 0,
+        adjustment: +per.adjustment || 0,
+        note: per.note || '',
+        balance: 0,
+        canDelete: true
+      };
+    }
+
+    var transfersTotal = 0;
+    for (var ti = 0; ti < st.transfers.length; ti++) {
+      var tr = st.transfers[ti];
+      transfersTotal += tr.amount;
+      var fk = personKey(tr.from), tk = personKey(tr.to);
+      if (statsByKey[fk]) { statsByKey[fk].transfersOut += tr.amount; statsByKey[fk].transfersCount++; }
+      if (statsByKey[tk]) { statsByKey[tk].transfersIn += tr.amount; statsByKey[tk].transfersCount++; }
+    }
+
+    var expensesTotal = 0;
+    for (var ei = 0; ei < st.expenses.length; ei++) {
+      var ex = st.expenses[ei];
+      expensesTotal += ex.amount;
+      var ek = personKey(ex.paidBy);
+      if (statsByKey[ek]) { statsByKey[ek].expensesPaid += ex.amount; statsByKey[ek].expensesCount++; }
+    }
+
+    var peopleOut = [], adjustmentsTotal = 0;
+    for (var k in statsByKey) {
+      if (!Object.prototype.hasOwnProperty.call(statsByKey, k)) continue;
+      var row = statsByKey[k];
+      adjustmentsTotal += row.adjustment;
+      row.balance = row.collectionsIn + row.transfersIn - row.transfersOut - row.expensesPaid + row.adjustment;
+      row.canDelete = !row.isBookingHolder && !row.isContributionHolder && row.transfersCount === 0 && row.expensesCount === 0;
+      peopleOut.push(row);
+    }
+    peopleOut.sort(function (a, b) {
+      var za = a.balance === 0 ? 1 : 0, zb = b.balance === 0 ? 1 : 0;
+      if (za !== zb) return za - zb;
+      if (a.balance > 0 && b.balance > 0) return b.balance - a.balance;
+      if (a.balance > 0 && b.balance < 0) return -1;
+      if (a.balance < 0 && b.balance > 0) return 1;
+      if (a.balance < 0 && b.balance < 0) return a.balance - b.balance;
+      return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    });
+
+    var expensesSorted = st.expenses.slice().sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+    var transfersSorted = st.transfers.slice().sort(function (a, b) {
+      return (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
+
+    return {
+      bookingHolder: st.bookingHolder,
+      contributionHolder: st.contributionHolder,
+      totals: {
+        feastTotal: feastTotal,
+        feastCount: feastCount,
+        feastGuests: feastGuests,
+        contribTotal: contribTotal,
+        contribCount: contribCount,
+        collectedTotal: feastTotal + contribTotal,
+        expensesTotal: expensesTotal,
+        expensesCount: expensesSorted.length,
+        transfersTotal: transfersTotal,
+        transfersCount: transfersSorted.length,
+        adjustmentsTotal: adjustmentsTotal,
+        netBalance: feastTotal + contribTotal - expensesTotal + adjustmentsTotal
+      },
+      people: peopleOut,
+      collections: [
+        {
+          id: 'COL-FEAST',
+          kind: 'collection',
+          subkind: 'feast',
+          title: 'Sangamam Feast bookings',
+          subtitle: feastCount + ' paid ' + (feastCount === 1 ? 'booking' : 'bookings') + (feastGuests ? ' · ' + feastGuests + ' ' + (feastGuests === 1 ? 'guest' : 'guests') : ''),
+          amount: feastTotal,
+          person: st.bookingHolder,
+          date: feastLatestAt || env.now()
+        },
+        {
+          id: 'COL-CONTRIB',
+          kind: 'collection',
+          subkind: 'contrib',
+          title: 'Festival contributions',
+          subtitle: contribCount + ' paid ' + (contribCount === 1 ? 'contribution' : 'contributions'),
+          amount: contribTotal,
+          person: st.contributionHolder,
+          date: contribLatestAt || env.now()
+        }
+      ],
+      expenses: expensesSorted,
+      transfers: transfersSorted
+    };
+  }
+
   var actions = {
     config: function () {
       var out = { mealPrice: S.mealPrice, teenPrice: tp(), minContribution: S.minContribution, eventCode: S.eventCode, templates: getTemplates() };
@@ -189,7 +451,7 @@ function pglCore(env) {
     dashboardList: function (p) {
       requireKey(p && p.key, 'dashboard');
       var list = env.store.listOrders().filter(function (o) { return o.status !== 'cancelled'; });
-      return { orders: list.map(dashboardOrder).reverse(), mealPrice: S.mealPrice, teenPrice: tp(), fetchedAt: env.now() };
+      return { orders: list.map(dashboardOrder).reverse(), accounts: computeAccountsView(), mealPrice: S.mealPrice, teenPrice: tp(), fetchedAt: env.now() };
     },
 
     dashboardAppPing: function (p) {
@@ -387,9 +649,229 @@ function pglCore(env) {
     adminList: function (p) {
       requireKey(p.key, 'admin');
       var info = nextTokenInfo();
-      var res = { orders: env.store.listOrders().map(adminOrder).reverse(), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo, templates: getTemplates(), dashInstalls: dashInstallSummary() };
+      var res = { orders: env.store.listOrders().map(adminOrder).reverse(), accounts: computeAccountsView(), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo, templates: getTemplates(), dashInstalls: dashInstallSummary() };
       if (upi()) res.upiId = upi();
       return res;
+    },
+
+    adminSetCollectionHolders: function (p) {
+      requireKey(p.key, 'admin');
+      var bh = str(p.bookingHolder, 40), ch = str(p.contributionHolder, 40);
+      if (!bh) throw err('input', 'Enter who receives Feast bookings');
+      if (!ch) throw err('input', 'Enter who receives Contributions');
+      return env.withLock(function () {
+        var st = getAccountsState();
+        st.bookingHolder = ensureStatePerson(st, bh);
+        st.contributionHolder = ensureStatePerson(st, ch);
+        saveAccountsState(st);
+        log({ ref: '', door: '' }, 'accounts:holders', 0, 'admin', p.by, 'Feast: ' + st.bookingHolder + ' · Contributions: ' + st.contributionHolder);
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminSavePerson: function (p) {
+      requireKey(p.key, 'admin');
+      var name = str(p.name, 40);
+      if (!name) throw err('input', 'Enter a name');
+      var orig = str(p.origName, 40);
+      var adj = p.adjustment != null && p.adjustment !== '' ? Math.round(+p.adjustment) : 0;
+      if (!isFinite(adj) || Math.abs(adj) > 10000000) throw err('input', 'Check the balance adjustment amount');
+      var note = str(p.note, 160);
+      return env.withLock(function () {
+        var st = getAccountsState();
+        var newKey = personKey(name);
+        var origKey = orig ? personKey(orig) : '';
+        if (!origKey) {
+          for (var i = 0; i < st.people.length; i++) {
+            if (personKey(st.people[i].name) === newKey) throw err('input', st.people[i].name + ' is already in the list');
+          }
+          st.people.push({ name: name, adjustment: adj, note: note });
+          saveAccountsState(st);
+          log({ ref: '', door: '' }, 'person:save', adj, 'admin', p.by, 'Added ' + name + (adj ? ' (adj Rs ' + adj + ')' : ''));
+          return { accounts: computeAccountsView(st) };
+        }
+        var origIdx = -1, conflictIdx = -1;
+        for (var j = 0; j < st.people.length; j++) {
+          var pk = personKey(st.people[j].name);
+          if (pk === origKey) origIdx = j;
+          else if (pk === newKey) conflictIdx = j;
+        }
+        if (conflictIdx >= 0) throw err('input', st.people[conflictIdx].name + ' already exists — use a distinct name');
+        if (origIdx >= 0) {
+          st.people[origIdx].name = name;
+          st.people[origIdx].adjustment = adj;
+          st.people[origIdx].note = note;
+        } else {
+          st.people.push({ name: name, adjustment: adj, note: note });
+        }
+        if (personKey(st.bookingHolder) === origKey) st.bookingHolder = name;
+        if (personKey(st.contributionHolder) === origKey) st.contributionHolder = name;
+        for (var t = 0; t < st.transfers.length; t++) {
+          if (personKey(st.transfers[t].from) === origKey) st.transfers[t].from = name;
+          if (personKey(st.transfers[t].to) === origKey) st.transfers[t].to = name;
+        }
+        for (var e = 0; e < st.expenses.length; e++) {
+          if (personKey(st.expenses[e].paidBy) === origKey) st.expenses[e].paidBy = name;
+        }
+        saveAccountsState(st);
+        log({ ref: '', door: '' }, 'person:save', adj, 'admin', p.by, (origKey !== newKey ? orig + ' -> ' + name : 'Updated ' + name) + (adj ? ' (adj Rs ' + adj + ')' : ''));
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminDeletePerson: function (p) {
+      requireKey(p.key, 'admin');
+      var name = str(p.name, 40);
+      var k = personKey(name);
+      if (!k) throw err('input', 'Missing person name');
+      return env.withLock(function () {
+        var st = getAccountsState();
+        if (personKey(st.bookingHolder) === k || personKey(st.contributionHolder) === k) {
+          throw err('state', name + ' currently receives bookings or contributions. Change receiver first.');
+        }
+        for (var t = 0; t < st.transfers.length; t++) {
+          if (personKey(st.transfers[t].from) === k || personKey(st.transfers[t].to) === k) {
+            throw err('state', name + ' has transfer entries. Delete or edit those transfers first.');
+          }
+        }
+        for (var e = 0; e < st.expenses.length; e++) {
+          if (personKey(st.expenses[e].paidBy) === k) {
+            throw err('state', name + ' has expense entries. Reassign or delete those expenses first.');
+          }
+        }
+        st.people = st.people.filter(function (x) { return personKey(x.name) !== k; });
+        saveAccountsState(st);
+        log({ ref: '', door: '' }, 'person:delete', 0, 'admin', p.by, 'Removed ' + name);
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminSaveExpense: function (p) {
+      requireKey(p.key, 'admin');
+      var title = str(p.title, 80);
+      if (!title) throw err('input', 'Enter what the expense was for');
+      var amount = Math.round(+p.amount || 0);
+      if (!isFinite(amount) || amount < 1 || amount > 10000000) throw err('input', 'Enter a valid expense amount');
+      var paidByRaw = str(p.paidBy, 40);
+      if (!paidByRaw) throw err('input', 'Enter or select who paid');
+      var category = str(p.category, 32);
+      var note = str(p.note, 160);
+      var id = str(p.id, 16);
+      return env.withLock(function () {
+        var st = getAccountsState();
+        var paidBy = ensureStatePerson(st, paidByRaw);
+        if (id) {
+          var found = null;
+          for (var i = 0; i < st.expenses.length; i++) {
+            if (st.expenses[i].id === id) { found = st.expenses[i]; break; }
+          }
+          if (!found) throw err('notfound', 'Expense not found');
+          found.title = title;
+          found.category = category;
+          found.amount = amount;
+          found.paidBy = paidBy;
+          found.date = normalizeAcctDate(p.date, found.date);
+          found.note = note;
+          log({ ref: id, door: '' }, 'expense:edit', amount, 'admin', p.by, title + ' · Rs ' + amount + ' by ' + paidBy);
+        } else {
+          var newId = 'E' + randomCode(5);
+          st.expenses.push({
+            id: newId,
+            title: title,
+            category: category,
+            amount: amount,
+            paidBy: paidBy,
+            date: normalizeAcctDate(p.date, ''),
+            note: note,
+            createdAt: env.now(),
+            by: str(p.by, 30)
+          });
+          log({ ref: newId, door: '' }, 'expense:add', amount, 'admin', p.by, title + ' · Rs ' + amount + ' by ' + paidBy);
+        }
+        saveAccountsState(st);
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminDeleteExpense: function (p) {
+      requireKey(p.key, 'admin');
+      var id = str(p.id, 16);
+      if (!id) throw err('input', 'Missing expense ID');
+      return env.withLock(function () {
+        var st = getAccountsState();
+        var target = null;
+        for (var i = 0; i < st.expenses.length; i++) {
+          if (st.expenses[i].id === id) { target = st.expenses[i]; break; }
+        }
+        if (!target) throw err('notfound', 'Expense not found');
+        st.expenses = st.expenses.filter(function (x) { return x.id !== id; });
+        saveAccountsState(st);
+        log({ ref: id, door: '' }, 'expense:delete', target.amount, 'admin', p.by, target.title + ' · Rs ' + target.amount + ' (' + target.paidBy + ')');
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminSaveTransfer: function (p) {
+      requireKey(p.key, 'admin');
+      var fromRaw = str(p.from, 40), toRaw = str(p.to, 40);
+      if (!fromRaw) throw err('input', 'Select or enter who is transferring');
+      if (!toRaw) throw err('input', 'Enter who is receiving the transfer');
+      if (personKey(fromRaw) === personKey(toRaw)) throw err('input', 'From and To must be two different people');
+      var amount = Math.round(+p.amount || 0);
+      if (!isFinite(amount) || amount < 1 || amount > 10000000) throw err('input', 'Enter a valid transfer amount');
+      var note = str(p.note, 160);
+      var id = str(p.id, 16);
+      return env.withLock(function () {
+        var st = getAccountsState();
+        var fromN = ensureStatePerson(st, fromRaw);
+        var toN = ensureStatePerson(st, toRaw);
+        if (id) {
+          var found = null;
+          for (var i = 0; i < st.transfers.length; i++) {
+            if (st.transfers[i].id === id) { found = st.transfers[i]; break; }
+          }
+          if (!found) throw err('notfound', 'Transfer not found');
+          found.from = fromN;
+          found.to = toN;
+          found.amount = amount;
+          found.date = normalizeAcctDate(p.date, found.date);
+          found.note = note;
+          log({ ref: id, door: '' }, 'transfer:edit', amount, 'admin', p.by, fromN + ' -> ' + toN + ' · Rs ' + amount);
+        } else {
+          var newId = 'T' + randomCode(5);
+          st.transfers.push({
+            id: newId,
+            from: fromN,
+            to: toN,
+            amount: amount,
+            date: normalizeAcctDate(p.date, ''),
+            note: note,
+            createdAt: env.now(),
+            by: str(p.by, 30)
+          });
+          log({ ref: newId, door: '' }, 'transfer:add', amount, 'admin', p.by, fromN + ' -> ' + toN + ' · Rs ' + amount);
+        }
+        saveAccountsState(st);
+        return { accounts: computeAccountsView(st) };
+      });
+    },
+
+    adminDeleteTransfer: function (p) {
+      requireKey(p.key, 'admin');
+      var id = str(p.id, 16);
+      if (!id) throw err('input', 'Missing transfer ID');
+      return env.withLock(function () {
+        var st = getAccountsState();
+        var target = null;
+        for (var i = 0; i < st.transfers.length; i++) {
+          if (st.transfers[i].id === id) { target = st.transfers[i]; break; }
+        }
+        if (!target) throw err('notfound', 'Transfer not found');
+        st.transfers = st.transfers.filter(function (x) { return x.id !== id; });
+        saveAccountsState(st);
+        log({ ref: id, door: '' }, 'transfer:delete', target.amount, 'admin', p.by, target.from + ' -> ' + target.to + ' · Rs ' + target.amount);
+        return { accounts: computeAccountsView(st) };
+      });
     },
 
     adminSetTemplates: function (p) {
@@ -446,7 +928,7 @@ function pglCore(env) {
         log(o, 'status:' + status, 0, 'admin', p.by, patch.tokenNo ? 'Coupon #' + patch.tokenNo : '');
         for (var k in patch) o[k] = patch[k];
         var info = nextTokenInfo();
-        return { order: adminOrder(o), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo };
+        return { order: adminOrder(o), accounts: computeAccountsView(), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo };
       });
     },
 
@@ -493,7 +975,7 @@ function pglCore(env) {
         for (var k in patch) o[k] = patch[k];
         log(o, 'edited', meals, 'admin', p.by, (tokenNo ? '#' + tokenNo + ' · ' : '') + door + ' · ' + name + ' · Rs ' + amount);
         var info = nextTokenInfo();
-        return { order: adminOrder(o), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo };
+        return { order: adminOrder(o), accounts: computeAccountsView(), nextTokenNo: info.nextTokenNo, nextCouponNo: info.nextCouponNo };
       });
     },
 
@@ -503,7 +985,7 @@ function pglCore(env) {
         var o = env.store.getOrder(str(p.ref, 8).toUpperCase());
         if (!o) throw err('notfound', 'Booking not found');
         env.store.deleteOrder(o.ref);
-        return { deleted: o.ref };
+        return { deleted: o.ref, accounts: computeAccountsView() };
       });
     },
 

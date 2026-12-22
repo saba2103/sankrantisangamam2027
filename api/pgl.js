@@ -31,14 +31,15 @@ async function redis(cmds) {
 // Loads everything (an event has a few hundred bookings), lets core.js work on it
 // in memory, then writes back only what changed.
 async function snapshot() {
-  const [h, l, nt, tplRaw, instRaw, vapidRaw, subsRaw] = await redis([
+  const [h, l, nt, tplRaw, instRaw, vapidRaw, subsRaw, accRaw] = await redis([
     ['HGETALL', P + ':orders'],
     ['LRANGE', P + ':log', '0', '-1'],
     ['GET', P + ':nextTokenNo'],
     ['GET', P + ':templates'],
     ['GET', P + ':dashInstalls'],
     ['GET', P + ':vapid'],
-    ['GET', P + ':pushSubs']
+    ['GET', P + ':pushSubs'],
+    ['GET', P + ':accounts']
   ]);
   const orders = [];
   for (let i = 0; i < (h || []).length; i += 2) orders.push(JSON.parse(h[i + 1]));
@@ -51,11 +52,12 @@ async function snapshot() {
     }, 0);
     nextTokenNo = maxExisting + 1;
   }
-  let templates = {}, dashInstalls = {}, vapid = null, pushSubs = {};
+  let templates = {}, dashInstalls = {}, vapid = null, pushSubs = {}, accounts = {};
   if (tplRaw) { try { templates = JSON.parse(tplRaw) || {}; } catch (e) { templates = {}; } }
   if (instRaw) { try { dashInstalls = JSON.parse(instRaw) || {}; } catch (e) { dashInstalls = {}; } }
   if (vapidRaw) { try { vapid = JSON.parse(vapidRaw) || null; } catch (e) { vapid = null; } }
   if (subsRaw) { try { pushSubs = JSON.parse(subsRaw) || {}; } catch (e) { pushSubs = {}; } }
+  if (accRaw) { try { accounts = JSON.parse(accRaw) || {}; } catch (e) { accounts = {}; } }
   return {
     orders, log: (l || []).map(s => JSON.parse(s)),
     nextTokenNo, nextTokenDirty: false,
@@ -63,6 +65,7 @@ async function snapshot() {
     dashInstalls, dashInstallsDirty: false,
     vapid, vapidDirty: false,
     pushSubs, pushSubsDirty: false,
+    accounts, accountsDirty: false,
     dirty: new Set(), deleted: new Set(), logPurged: false, newLog: []
   };
 }
@@ -79,6 +82,7 @@ const unlock = () => redis([['DEL', P + ':lock']]);
 
 const WRITES = new Set([
   'createOrder', 'adminSetStatus', 'adminUpdateOrder', 'adminDeleteOrder', 'adminSetNextToken', 'adminSetTemplates',
+  'adminSetCollectionHolders', 'adminSavePerson', 'adminDeletePerson', 'adminSaveExpense', 'adminDeleteExpense', 'adminSaveTransfer', 'adminDeleteTransfer',
   'dashboardAppPing', 'dashboardPushConfig', 'dashboardPushSubscribe', 'dashboardPushUnsubscribe', 'dashboardPushTest',
   'redeem', 'ingestCredit', 'markWhatsApp', 'claimUtr', 'touchPay', 'updatePhone', 'adminLogWhatsApp', 'saidPaid'
 ]);
@@ -135,6 +139,7 @@ async function run(body, internal) {
         orders: [], log: [], nextTokenNo: 1, nextTokenDirty: false,
         templates, templatesDirty: false, dashInstalls: {}, dashInstallsDirty: false,
         vapid: null, vapidDirty: false, pushSubs: {}, pushSubsDirty: false,
+        accounts: {}, accountsDirty: false,
         dirty: new Set(), deleted: new Set(), logPurged: false, newLog: []
       };
     } else {
@@ -172,7 +177,9 @@ async function run(body, internal) {
         getDashInstalls: () => db.dashInstalls,
         setDashInstalls: m => { db.dashInstalls = m || {}; db.dashInstallsDirty = true; },
         getPushSubs: () => db.pushSubs,
-        setPushSubs: m => { db.pushSubs = m || {}; db.pushSubsDirty = true; }
+        setPushSubs: m => { db.pushSubs = m || {}; db.pushSubsDirty = true; },
+        getAccounts: () => db.accounts,
+        setAccounts: a => { db.accounts = a || {}; db.accountsDirty = true; }
       },
       ensureVapid: () => {
         if (!db.vapid || !db.vapid.publicKey || !db.vapid.privateKey) {
@@ -197,6 +204,7 @@ async function run(body, internal) {
     if (db.dashInstallsDirty) cmds.push(Object.keys(db.dashInstalls).length ? ['SET', P + ':dashInstalls', JSON.stringify(db.dashInstalls)] : ['DEL', P + ':dashInstalls']);
     if (db.vapidDirty && db.vapid) cmds.push(['SET', P + ':vapid', JSON.stringify(db.vapid)]);
     if (db.pushSubsDirty) cmds.push(Object.keys(db.pushSubs).length ? ['SET', P + ':pushSubs', JSON.stringify(db.pushSubs)] : ['DEL', P + ':pushSubs']);
+    if (db.accountsDirty) cmds.push(Object.keys(db.accounts).length ? ['SET', P + ':accounts', JSON.stringify(db.accounts)] : ['DEL', P + ':accounts']);
     if (db.logPurged) {
       cmds.push(['DEL', P + ':log']);
       if (db.log.length) cmds.push(['RPUSH', P + ':log', ...db.log.map(e => JSON.stringify(e))]);

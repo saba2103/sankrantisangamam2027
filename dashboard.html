@@ -43,11 +43,12 @@
 #alerts-btn.on{border-color:#4a7a3d;background:#eef6ec;color:#214d26}
 #alerts-btn.on .al-dot{background:#2e8540;box-shadow:0 0 0 3px rgba(46,133,64,.18)}
 
-/* Fixed 3-tab bar right below the sticky navbar */
+/* Fixed 4-tab bar right below the sticky navbar */
 .tabbar{position:sticky;top:var(--nav-h);z-index:35;background:rgba(253,248,236,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.tabbar-in{max-width:1040px;margin:0 auto;padding:8px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-@media(min-width:640px){.tabbar-in{padding:8px 22px}}
-.tabbar button{min-height:42px;border:0;border-radius:11px;background:var(--soft);color:var(--muted);font:700 15px/1 var(--sans);letter-spacing:.01em;transition:background .18s,color .18s,box-shadow .18s}
+.tabbar-in{max-width:1040px;margin:0 auto;padding:8px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+@media(min-width:640px){.tabbar-in{padding:8px 22px;gap:6px}}
+.tabbar button{min-height:40px;padding:0 4px;border:0;border-radius:11px;background:var(--soft);color:var(--muted);font:700 13.5px/1 var(--sans);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .18s,color .18s,box-shadow .18s}
+@media(min-width:480px){.tabbar button{min-height:42px;font-size:15px;letter-spacing:.01em}}
 .tabbar button[aria-selected=true]{background:var(--olive);color:#fff;box-shadow:0 3px 10px rgba(48,67,51,.18)}
 
 main{max-width:1040px;padding:18px 16px 72px}
@@ -143,7 +144,7 @@ main{max-width:1040px;padding:18px 16px 72px}
 .hc.contrib .hc-detail b{color:var(--contrib-ink)}
 .hc-when{font-size:12px;color:var(--muted);white-space:nowrap;margin-left:auto}
 
-/* ---------- Accounts tab: 6 metric cards + date strip + day summary + combined list ---------- */
+/* ---------- Summary tab: 6 metric cards + date strip + day summary + combined list ---------- */
 .acc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:740px){.acc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 @media(max-width:350px){.acc-grid{grid-template-columns:1fr}}
@@ -194,6 +195,82 @@ main{max-width:1040px;padding:18px 16px 72px}
 .day-box.contrib .day-box-v{color:var(--contrib-ink)}
 .day-box-s{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.35}
 .day-box-pend{margin-top:3px;font:600 12px/1.3 var(--sans);color:#8a5a00;font-variant-numeric:tabular-nums}
+
+/* ---------- Accounts tab: Balances & Expenses ---------- */
+.da-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.da-kpis{gap:12px}}
+@media(max-width:365px){.da-kpis{grid-template-columns:1fr 1fr}.da-kpis .da-kpi:last-child{grid-column:1/-1}}
+.da-kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 11px;min-width:0}
+@media(min-width:640px){.da-kpi{padding:15px 17px}}
+.da-kpi.k-in{border-top:3px solid var(--feast-bg)}
+.da-kpi.k-exp{border-top:3px solid var(--terra)}
+.da-kpi.k-net{background:linear-gradient(155deg,#fff,#f8f1e1);border-color:#dfd3b9;border-top:3px solid var(--olive)}
+.da-kpi-lbl{font:700 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.da-kpi-val{margin-top:5px;font:600 clamp(20px,5.2vw,30px)/1.08 var(--serif);color:var(--olive);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.da-kpi.k-in .da-kpi-val{color:var(--feast-ink)}
+.da-kpi.k-exp .da-kpi-val{color:#8f381c}
+.da-kpi.k-net.neg .da-kpi-val{color:#8f381c}
+.da-kpi-sub{margin-top:4px;font-size:11.5px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.da-sec{margin-top:22px}
+.da-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.da-sec-h h2{font-size:21px;line-height:1.15}
+.da-sec-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.da-sec-cnt{font-size:12.5px;font-weight:600;color:var(--muted)}
+.da-tog{min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid #d9d1bf;background:#fff;font:600 12px/1 var(--sans);color:var(--olive)}
+.da-tog[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fff}
+
+.da-people{display:grid;gap:9px}
+@media(min-width:780px){.da-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}}
+.da-p-card{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:12px 13px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;transition:border-color .15s,box-shadow .15s,background .15s}
+.da-p-card:hover{border-color:#cfc5af}
+.da-p-card.active{border-color:var(--olive);background:#f7f4ea;box-shadow:0 4px 14px rgba(48,67,51,.1)}
+.da-p-card.pos{border-left:4px solid #2b6b37}
+.da-p-card.neg{border-left:4px solid #b44323}
+.da-av{width:38px;height:38px;border-radius:50%;background:var(--soft);border:1px solid #e1d8c5;display:grid;place-items:center;font:800 13.5px/1 var(--sans);color:var(--olive);flex:none}
+.da-p-card.pos .da-av{background:#e7f3e6;border-color:#c6e0c5;color:#1e582a}
+.da-p-card.neg .da-av{background:#fceae3;border-color:#eec6b8;color:#933216}
+.da-p-main{min-width:0}
+.da-p-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.da-p-name{font:700 16px/1.22 var(--sans);color:var(--ink)}
+.da-role{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#eef3ea;color:var(--olive);font:700 10.5px/1.25 var(--sans)}
+.da-p-sub{margin-top:3px;font-size:12.2px;line-height:1.35;color:var(--muted);font-variant-numeric:tabular-nums}
+.da-p-bal{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.da-p-amt{font:600 19px/1.05 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
+.da-p-amt.pos{color:#1b5e2b}
+.da-p-amt.neg{color:#9e3113}
+.da-p-amt.zero{color:var(--muted)}
+.da-p-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:700 10.5px/1.25 var(--sans);white-space:nowrap}
+.da-p-tag.pos{background:#dff0dd;color:#1b5e2b}
+.da-p-tag.neg{background:#fde2d8;color:#932e12}
+.da-p-tag.zero{background:var(--soft);color:var(--muted)}
+
+.f-badge[data-daf="expense"][aria-pressed=true]{background:#933216;border-color:#933216}
+.f-badge[data-daf="collection"][aria-pressed=true]{background:var(--feast-bg);border-color:var(--feast-bg)}
+.f-badge[data-daf="transfer"][aria-pressed=true]{background:#7c5211;border-color:#7c5211}
+.f-badge.p-chip{background:#eef3ea;border-color:var(--olive);color:var(--olive)}
+
+.da-list{display:grid;gap:9px;margin-top:11px}
+.da-row{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:12px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+.da-row.expense{border-left-color:#b44323}
+.da-row.collection.feast{border-left-color:var(--feast-bg);background:var(--feast-paper);border-color:var(--feast-line);border-left-width:4px;border-left-color:var(--feast-bg)}
+.da-row.collection.contrib{border-left-color:var(--contrib-bg);background:var(--contrib-paper);border-color:var(--contrib-line);border-left-width:4px;border-left-color:var(--contrib-bg)}
+.da-row.transfer{border-left-color:#b97d1e}
+.da-r-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.da-r-title{font:700 15.5px/1.25 var(--sans);color:var(--ink)}
+.da-r-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font:700 10.5px/1.25 var(--sans);white-space:nowrap}
+.da-r-tag.exp{background:#fceae3;color:#933216}
+.da-r-tag.col-feast{background:#dff0dd;color:#1b5e2b}
+.da-r-tag.col-contrib{background:#f3dfd5;color:#7a3a25}
+.da-r-tag.trf{background:#fbe9c3;color:#875300}
+.da-r-sub{margin-top:4px;font-size:12.8px;line-height:1.38;color:var(--muted)}
+.da-r-sub b{color:var(--ink);font-weight:700}
+.da-r-note{margin-top:4px;font-size:12.2px;line-height:1.35;color:#4a514a;background:rgba(0,0,0,.035);padding:4px 8px;border-radius:7px;display:inline-block}
+.da-r-amt{font:600 19px/1.1 var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.da-r-amt.exp{color:#9e3113}
+.da-r-amt.col{color:#1b5e2b}
+.da-row.collection.contrib .da-r-amt.col{color:var(--contrib-ink)}
+.da-r-amt.trf{color:#875300}
 
 /* ---------- Stats tab (mirrors /stats) ---------- */
 .st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
@@ -310,6 +387,7 @@ main{max-width:1040px;padding:18px 16px 72px}
   <div class="tabbar-in" role="tablist">
     <button type="button" role="tab" id="tab-bookings" data-tab="bookings" aria-controls="p-bookings" aria-selected="true">Bookings</button>
     <button type="button" role="tab" id="tab-stats" data-tab="stats" aria-controls="p-stats" aria-selected="false">Stats</button>
+    <button type="button" role="tab" id="tab-summary" data-tab="summary" aria-controls="p-summary" aria-selected="false">Summary</button>
     <button type="button" role="tab" id="tab-accounts" data-tab="accounts" aria-controls="p-accounts" aria-selected="false">Accounts</button>
   </div>
 </nav>
@@ -413,8 +491,8 @@ main{max-width:1040px;padding:18px 16px 72px}
     </div>
   </section>
 
-  <!-- ==================== TAB 3: ACCOUNTS ==================== -->
-  <section id="p-accounts" class="hidden" role="tabpanel" aria-labelledby="tab-accounts">
+  <!-- ==================== TAB 3: SUMMARY ==================== -->
+  <section id="p-summary" class="hidden" role="tabpanel" aria-labelledby="tab-summary">
     <div class="acc-grid" id="acc-metrics"></div>
 
     <div class="day-sec">
@@ -424,6 +502,48 @@ main{max-width:1040px;padding:18px 16px 72px}
       <div class="date-strip" id="acc-dates" role="tablist" aria-label="Activity dates"></div>
       <div id="acc-day-sum"></div>
       <div id="acc-day-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: ACCOUNTS ==================== -->
+  <section id="p-accounts" class="hidden" role="tabpanel" aria-labelledby="tab-accounts">
+    <div class="da-kpis" id="da-kpis"></div>
+
+    <div class="da-sec">
+      <div class="da-sec-h" id="da-people-head">
+        <h2>People &amp; <em>balances</em></h2>
+      </div>
+      <div id="da-people"></div>
+    </div>
+
+    <div class="da-sec">
+      <div class="da-sec-h">
+        <h2>Expenses &amp; <em>entries</em></h2>
+      </div>
+      <div class="b-controls">
+        <div class="b-bar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="da-search" placeholder="Search expense, person or category" aria-label="Search expenses and entries">
+          </div>
+          <div class="sort-wrap">
+            <button type="button" class="sort-btn" id="da-sort-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Sort expenses">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+              <span class="sort-lbl" id="da-sort-lbl">Latest first</span>
+            </button>
+            <div class="sort-menu hidden" id="da-sort-menu" role="menu" aria-label="Sort accounts entries">
+              <button type="button" role="menuitemradio" data-dasort="latest" aria-checked="true"><span>Latest first</span><i>✓</i></button>
+              <button type="button" role="menuitemradio" data-dasort="oldest" aria-checked="false"><span>Oldest first</span><i>✓</i></button>
+              <button type="button" role="menuitemradio" data-dasort="amt-desc" aria-checked="false"><span>Amount (High → Low)</span><i>✓</i></button>
+              <button type="button" role="menuitemradio" data-dasort="amt-asc" aria-checked="false"><span>Amount (Low → High)</span><i>✓</i></button>
+            </div>
+          </div>
+        </div>
+        <div class="f-badges" id="da-filters" role="group" aria-label="Filter accounts entries"></div>
+      </div>
+
+      <div class="b-meta" id="da-meta"></div>
+      <div id="da-list"></div>
     </div>
   </section>
   </div>
@@ -437,7 +557,7 @@ main{max-width:1040px;padding:18px 16px 72px}
       <div class="a2hs-hg">
         <p class="a2hs-eyebrow">Sankranti Sangamam · Team</p>
         <h2 class="a2hs-title" id="a2hs-h">Install Dashboard <em>as an app</em></h2>
-        <p class="a2hs-sub">Open live bookings, stats &amp; accounts in one tap from your home screen.</p>
+        <p class="a2hs-sub">Open live bookings, stats, summary &amp; accounts in one tap from your home screen.</p>
       </div>
       <button type="button" class="a2hs-x" id="a2hs-x" aria-label="Close">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -514,11 +634,16 @@ main{max-width:1040px;padding:18px 16px 72px}
   let unlocked = false;
   let curTab = 'bookings';
   let orders = [];
+  let accountsData = null;
   let mealPrice = C.mealPrice || 399;
   let teenPrice = C.teenPrice != null ? C.teenPrice : 199;
   let bFilter = 'all';
   let bSort = 'latest';
   let selDate = '';
+  let daFilter = 'all';
+  let daSort = 'latest';
+  let daPerson = '';
+  let daShowSettled = false;
   let ordersLoaded = false;
 
   const SORT_NAMES = {
@@ -526,6 +651,13 @@ main{max-width:1040px;padding:18px 16px 72px}
     'oldest': 'Oldest first',
     'flat-asc': 'Flat A → Z',
     'flat-desc': 'Flat Z → A'
+  };
+
+  const DA_SORT_NAMES = {
+    'latest': 'Latest first',
+    'oldest': 'Oldest first',
+    'amt-desc': 'Amount High → Low',
+    'amt-asc': 'Amount Low → High'
   };
 
   // ---------- Helpers ----------
@@ -734,10 +866,10 @@ main{max-width:1040px;padding:18px 16px 72px}
       : `<p class="empty">${allItems.length ? 'No entries match your search or filter.' : 'No bookings or contributions yet.'}</p>`;
   }
 
-  // ---------- Tab 3: Accounts rendering ----------
-  function renderAccounts() {
+  // ---------- Tab 3: Summary rendering ----------
+  function renderSummary() {
     if (!ordersLoaded) {
-      $('#acc-metrics').innerHTML = `<p class="empty" style="grid-column:1/-1">Loading accounts…</p>`;
+      $('#acc-metrics').innerHTML = `<p class="empty" style="grid-column:1/-1">Loading summary…</p>`;
       return;
     }
     const paid = orders.filter(o => o.status === 'paid');
@@ -910,6 +1042,248 @@ main{max-width:1040px;padding:18px 16px 72px}
       </div>`;
 
     $('#acc-day-list').innerHTML = `<div class="cards-grid">${dayItems.map(renderCard).join('')}</div>`;
+  }
+
+  // ---------- Tab 4: Accounts (Balances & Expenses) ----------
+  const daInitials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+  const daSigned = n => n > 0 ? '+' + rupees(n) : n < 0 ? '−' + rupees(Math.abs(n)) : rupees(0);
+  const daFmtDate = iso => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { ...TZ, day: 'numeric', month: 'short' });
+  };
+  const daPKey = s => String(s || '').trim().toLowerCase();
+
+  function daPersonBreakdown(p) {
+    const parts = [];
+    if (p.bookingIn > 0 && p.contribIn > 0) parts.push(`Collections ${rupees(p.collectionsIn)}`);
+    else if (p.bookingIn > 0) parts.push(`Bookings ${rupees(p.bookingIn)}`);
+    else if (p.contribIn > 0) parts.push(`Contributions ${rupees(p.contribIn)}`);
+    if (p.transfersIn > 0) parts.push(`In ${rupees(p.transfersIn)}`);
+    if (p.transfersOut > 0) parts.push(`Transferred ${rupees(p.transfersOut)}`);
+    if (p.expensesPaid > 0) parts.push(`Paid ${rupees(p.expensesPaid)} (${p.expensesCount} ${p.expensesCount === 1 ? 'expense' : 'expenses'})`);
+    if (p.adjustment) parts.push(`Adj ${daSigned(p.adjustment)}`);
+    if (p.note) parts.push(p.note);
+    return parts.length ? parts.join(' · ') : 'No transactions yet';
+  }
+
+  function daLedgerEntries(acc) {
+    const out = [];
+    for (const c of (acc.collections || [])) {
+      out.push({
+        id: c.id,
+        kind: 'collection',
+        subkind: c.subkind || 'feast',
+        title: c.title,
+        category: 'Collection',
+        person: c.person || 'Saba',
+        people: [daPKey(c.person || 'Saba')],
+        subtitle: c.subtitle || '',
+        note: '',
+        amount: +c.amount || 0,
+        date: c.date || ''
+      });
+    }
+    for (const e of (acc.expenses || [])) {
+      out.push({
+        id: e.id,
+        kind: 'expense',
+        subkind: 'expense',
+        title: e.title,
+        category: e.category || '',
+        person: e.paidBy || '',
+        people: [daPKey(e.paidBy)],
+        subtitle: `Paid by ${e.paidBy}`,
+        note: e.note || '',
+        amount: +e.amount || 0,
+        date: e.date || e.createdAt || ''
+      });
+    }
+    for (const t of (acc.transfers || [])) {
+      out.push({
+        id: t.id,
+        kind: 'transfer',
+        subkind: 'transfer',
+        title: `${t.from} → ${t.to}`,
+        category: 'Transfer',
+        person: `${t.from} ${t.to}`,
+        from: t.from,
+        to: t.to,
+        people: [daPKey(t.from), daPKey(t.to)],
+        subtitle: `Transferred from ${t.from} to ${t.to}`,
+        note: t.note || '',
+        amount: +t.amount || 0,
+        date: t.date || t.createdAt || ''
+      });
+    }
+    return out;
+  }
+
+  function renderDaRow(it) {
+    const dt = daFmtDate(it.date);
+    if (it.kind === 'collection') {
+      const isContrib = it.subkind === 'contrib';
+      return `<article class="da-row collection ${isContrib ? 'contrib' : 'feast'}">
+        <div>
+          <div class="da-r-top">
+            <span class="da-r-title">${esc(it.title)}</span>
+            <span class="da-r-tag ${isContrib ? 'col-contrib' : 'col-feast'}">Collection</span>
+          </div>
+          <div class="da-r-sub">${esc(it.subtitle)} · Received by <b>${esc(it.person)}</b></div>
+        </div>
+        <div class="da-r-amt col">+${rupees(it.amount)}</div>
+      </article>`;
+    }
+    if (it.kind === 'transfer') {
+      return `<article class="da-row transfer">
+        <div>
+          <div class="da-r-top">
+            <span class="da-r-title">${esc(it.title)}</span>
+            <span class="da-r-tag trf">Transfer</span>
+          </div>
+          <div class="da-r-sub">From <b>${esc(it.from)}</b> to <b>${esc(it.to)}</b>${dt ? ` · ${esc(dt)}` : ''}</div>
+          ${it.note ? `<div class="da-r-note">${esc(it.note)}</div>` : ''}
+        </div>
+        <div class="da-r-amt trf">⇄ ${rupees(it.amount)}</div>
+      </article>`;
+    }
+    return `<article class="da-row expense">
+      <div>
+        <div class="da-r-top">
+          <span class="da-r-title">${esc(it.title)}</span>
+          ${it.category ? `<span class="da-r-tag exp">${esc(it.category)}</span>` : `<span class="da-r-tag exp">Expense</span>`}
+        </div>
+        <div class="da-r-sub">Paid by <b>${esc(it.person)}</b>${dt ? ` · ${esc(dt)}` : ''}</div>
+        ${it.note ? `<div class="da-r-note">${esc(it.note)}</div>` : ''}
+      </div>
+      <div class="da-r-amt exp">−${rupees(it.amount)}</div>
+    </article>`;
+  }
+
+  function renderAccountsTab() {
+    if (!ordersLoaded) {
+      $('#da-kpis').innerHTML = `<p class="empty" style="grid-column:1/-1">Loading accounts…</p>`;
+      $('#da-people').innerHTML = '';
+      $('#da-list').innerHTML = '';
+      return;
+    }
+    const acc = accountsData || {
+      bookingHolder: 'Saba',
+      contributionHolder: 'Saba',
+      totals: { feastTotal: 0, contribTotal: 0, collectedTotal: 0, expensesTotal: 0, expensesCount: 0, transfersTotal: 0, transfersCount: 0, netBalance: 0 },
+      people: [],
+      collections: [],
+      expenses: [],
+      transfers: []
+    };
+    const t = acc.totals || {};
+    const allPeople = acc.people || [];
+    const nonZeroPeople = allPeople.filter(p => p.balance !== 0);
+    const settledCount = allPeople.length - nonZeroPeople.length;
+    if (daPerson && !allPeople.some(p => daPKey(p.name) === daPKey(daPerson))) daPerson = '';
+
+    const netVal = +t.netBalance || 0;
+    $('#da-kpis').innerHTML = `
+      <article class="da-kpi k-in">
+        <p class="da-kpi-lbl">Collected</p>
+        <p class="da-kpi-val">${rupees(t.collectedTotal || 0)}</p>
+        <p class="da-kpi-sub">Feast ${rupees(t.feastTotal || 0)} · Fund ${rupees(t.contribTotal || 0)}</p>
+      </article>
+      <article class="da-kpi k-exp">
+        <p class="da-kpi-lbl">Expenses</p>
+        <p class="da-kpi-val">${rupees(t.expensesTotal || 0)}</p>
+        <p class="da-kpi-sub">${num(t.expensesCount || 0)} ${(t.expensesCount || 0) === 1 ? 'expense' : 'expenses'} recorded</p>
+      </article>
+      <article class="da-kpi k-net${netVal < 0 ? ' neg' : ''}">
+        <p class="da-kpi-lbl">Balance left</p>
+        <p class="da-kpi-val">${netVal < 0 ? '−' + rupees(Math.abs(netVal)) : rupees(netVal)}</p>
+        <p class="da-kpi-sub">${nonZeroPeople.length} ${nonZeroPeople.length === 1 ? 'person' : 'people'} with balance</p>
+      </article>`;
+
+    $('#da-people-head').innerHTML = `
+      <h2>People &amp; <em>balances</em></h2>
+      <div class="da-sec-r">
+        <span class="da-sec-cnt">${nonZeroPeople.length} with balance</span>
+        ${settledCount > 0 ? `<button type="button" class="da-tog" data-tog-settled="1" aria-pressed="${daShowSettled}">${daShowSettled ? 'Hide' : 'Show'} settled (${settledCount})</button>` : ''}
+      </div>`;
+
+    const shownPeople = daShowSettled ? allPeople : nonZeroPeople;
+    $('#da-people').innerHTML = shownPeople.length
+      ? `<div class="da-people">${shownPeople.map(p => {
+          const cls = p.balance > 0 ? 'pos' : p.balance < 0 ? 'neg' : 'zero';
+          const tag = p.balance > 0 ? 'Holds funds' : p.balance < 0 ? 'To reimburse' : 'Settled';
+          const isSel = daPerson && daPKey(daPerson) === daPKey(p.name);
+          let roleHtml = '';
+          if (p.isBookingHolder && p.isContributionHolder) roleHtml = `<span class="da-role">Receives collections</span>`;
+          else if (p.isBookingHolder) roleHtml = `<span class="da-role">Receives bookings</span>`;
+          else if (p.isContributionHolder) roleHtml = `<span class="da-role">Receives contributions</span>`;
+          return `<button type="button" class="da-p-card ${cls}${isSel ? ' active' : ''}" data-person="${esc(p.name)}" aria-pressed="${Boolean(isSel)}">
+            <span class="da-av" aria-hidden="true">${esc(daInitials(p.name))}</span>
+            <div class="da-p-main">
+              <div class="da-p-top"><span class="da-p-name">${esc(p.name)}</span>${roleHtml}</div>
+              <div class="da-p-sub">${esc(daPersonBreakdown(p))}</div>
+            </div>
+            <div class="da-p-bal">
+              <span class="da-p-amt ${cls}">${daSigned(p.balance)}</span>
+              <span class="da-p-tag ${cls}">${tag}</span>
+            </div>
+          </button>`;
+        }).join('')}</div>`
+      : `<p class="empty" style="padding:16px 0">No active balances yet.${settledCount > 0 ? ' Tap “Show settled” above to view settled people.' : ''}</p>`;
+
+    const allEntries = daLedgerEntries(acc);
+    const pKey = daPKey(daPerson);
+    const personScoped = pKey ? allEntries.filter(x => x.people.includes(pKey)) : allEntries;
+    const fCounts = {
+      all: personScoped.length,
+      expense: personScoped.filter(x => x.kind === 'expense').length,
+      collection: personScoped.filter(x => x.kind === 'collection').length,
+      transfer: personScoped.filter(x => x.kind === 'transfer').length
+    };
+    const filterBtns = [
+      ['all', 'All'],
+      ['expense', 'Expenses'],
+      ['collection', 'Collections'],
+      ['transfer', 'Transfers']
+    ].map(([k, lbl]) => `<button type="button" class="f-badge" data-daf="${k}" aria-pressed="${daFilter === k}"><span>${lbl}</span><span class="cnt">${fCounts[k]}</span></button>`);
+    if (daPerson) {
+      filterBtns.push(`<button type="button" class="f-badge p-chip" data-clear-person="1" aria-label="Clear person filter"><span>Person: ${esc(daPerson)}</span><span>✕</span></button>`);
+    }
+    $('#da-filters').innerHTML = filterBtns.join('');
+
+    const q = ($('#da-search').value || '').trim().toUpperCase();
+    let rows = personScoped.filter(it => {
+      if (daFilter !== 'all' && it.kind !== daFilter) return false;
+      if (!q) return true;
+      return [it.title, it.category, it.person, it.subtitle, it.note, String(it.amount)].some(v => String(v || '').toUpperCase().includes(q));
+    });
+
+    rows = rows.slice().sort((a, b) => {
+      if (daSort === 'oldest') return (a.date || '').localeCompare(b.date || '');
+      if (daSort === 'amt-desc') return b.amount - a.amount || (b.date || '').localeCompare(a.date || '');
+      if (daSort === 'amt-asc') return a.amount - b.amount || (b.date || '').localeCompare(b.date || '');
+      return (b.date || '').localeCompare(a.date || '');
+    });
+
+    $('#da-sort-lbl').textContent = DA_SORT_NAMES[daSort] || 'Latest first';
+    $('#da-sort-btn').classList.toggle('active', daSort !== 'latest');
+    $$('#da-sort-menu [data-dasort]').forEach(btn => btn.setAttribute('aria-checked', String(btn.dataset.dasort === daSort)));
+
+    const shownExp = rows.filter(x => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
+    const shownCol = rows.filter(x => x.kind === 'collection').reduce((s, x) => s + x.amount, 0);
+    const shownTrf = rows.filter(x => x.kind === 'transfer').reduce((s, x) => s + x.amount, 0);
+    let totHtml = '';
+    if (rows.length) {
+      if (daFilter === 'expense') totHtml = `<span class="b-meta-tot" style="color:#9e3113">${rupees(shownExp)} spent</span>`;
+      else if (daFilter === 'collection') totHtml = `<span class="b-meta-tot">${rupees(shownCol)} collected</span>`;
+      else if (daFilter === 'transfer') totHtml = `<span class="b-meta-tot" style="color:#875300">${rupees(shownTrf)} transferred</span>`;
+      else totHtml = `<span class="b-meta-tot">${rupees(shownCol)} in · <span style="color:#9e3113">${rupees(shownExp)} spent</span></span>`;
+    }
+    $('#da-meta').innerHTML = `<span>Showing <b>${rows.length}</b> ${rows.length === 1 ? 'entry' : 'entries'} · ${DA_SORT_NAMES[daSort]}</span>${totHtml}`;
+
+    $('#da-list').innerHTML = rows.length
+      ? `<div class="da-list">${rows.map(renderDaRow).join('')}</div>`
+      : `<p class="empty">${allEntries.length ? 'No entries match your search or filter.' : 'No expenses or collections recorded yet.'}</p>`;
   }
 
   // ---------- Tab 2: Stats (Vercel Web Analytics) ----------
@@ -1574,6 +1948,7 @@ main{max-width:1040px;padding:18px 16px 72px}
       closeA2hs(false);
       closeAlerts();
       orders = [];
+      accountsData = null;
       ordersLoaded = false;
       statsLoaded = false;
       lastOrdersSig = '';
@@ -1586,6 +1961,9 @@ main{max-width:1040px;padding:18px 16px 72px}
       $('#acc-dates').innerHTML = '';
       $('#acc-day-sum').innerHTML = '';
       $('#acc-day-list').innerHTML = '';
+      $('#da-kpis').innerHTML = '';
+      $('#da-people').innerHTML = '';
+      $('#da-list').innerHTML = '';
       $('#st-body').classList.add('hidden');
       $('#st-state').innerHTML = '';
     }
@@ -1627,9 +2005,11 @@ main{max-width:1040px;padding:18px 16px 72px}
         }
       }
 
-      const sig = JSON.stringify(incoming);
+      const incomingAcc = r.accounts || null;
+      const sig = JSON.stringify([incoming, incomingAcc]);
       const changed = sig !== lastOrdersSig || r.mealPrice !== mealPrice || r.teenPrice !== teenPrice;
       orders = incoming;
+      if (incomingAcc) accountsData = incomingAcc;
       if (r.mealPrice) mealPrice = r.mealPrice;
       if (r.teenPrice != null) teenPrice = r.teenPrice;
       ordersLoaded = true;
@@ -1639,7 +2019,8 @@ main{max-width:1040px;padding:18px 16px 72px}
       if (!silent || changed) {
         lastOrdersSig = sig;
         renderBookings();
-        renderAccounts();
+        renderSummary();
+        renderAccountsTab();
       }
       if (curTab === 'stats' && !statsLoaded) loadStats(false);
       if (pendingAppPing) {
@@ -1700,12 +2081,14 @@ main{max-width:1040px;padding:18px 16px 72px}
   }
 
   // ---------- Wiring ----------
+  const TABS = ['bookings', 'stats', 'summary', 'accounts'];
   function switchTab(t, pushHash) {
-    if (!['bookings', 'stats', 'accounts'].includes(t)) t = 'bookings';
+    if (!TABS.includes(t)) t = 'bookings';
     curTab = t;
     $$('.tabbar [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
     $('#p-bookings').classList.toggle('hidden', t !== 'bookings');
     $('#p-stats').classList.toggle('hidden', t !== 'stats');
+    $('#p-summary').classList.toggle('hidden', t !== 'summary');
     $('#p-accounts').classList.toggle('hidden', t !== 'accounts');
     if (unlocked && t === 'stats' && !statsLoaded) loadStats(false);
     if (pushHash) history.replaceState(null, '', '#' + t);
@@ -1739,7 +2122,7 @@ main{max-width:1040px;padding:18px 16px 72px}
   $$('.tabbar [data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab, true)));
   window.addEventListener('hashchange', () => {
     const h = location.hash.slice(1);
-    if (['bookings', 'stats', 'accounts'].includes(h)) switchTab(h, false);
+    if (TABS.includes(h)) switchTab(h, false);
   });
 
   $('#refresh').addEventListener('click', () => refreshAll(true));
@@ -1751,11 +2134,14 @@ main{max-width:1040px;padding:18px 16px 72px}
     renderBookings();
   });
 
-  // Sort dropdown
+  // Sort dropdowns (Bookings & Accounts)
   const sortBtn = $('#sort-btn'), sortMenu = $('#sort-menu');
+  const daSortBtn = $('#da-sort-btn'), daSortMenu = $('#da-sort-menu');
   const closeSort = () => { sortMenu.classList.add('hidden'); sortBtn.setAttribute('aria-expanded', 'false'); };
+  const closeDaSort = () => { daSortMenu.classList.add('hidden'); daSortBtn.setAttribute('aria-expanded', 'false'); };
   sortBtn.addEventListener('click', e => {
     e.stopPropagation();
+    closeDaSort();
     const open = sortMenu.classList.toggle('hidden');
     sortBtn.setAttribute('aria-expanded', String(!open));
   });
@@ -1766,20 +2152,66 @@ main{max-width:1040px;padding:18px 16px 72px}
     closeSort();
     renderBookings();
   });
-  document.addEventListener('click', e => { if (!e.target.closest('.sort-wrap')) closeSort(); });
+  daSortBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    closeSort();
+    const open = daSortMenu.classList.toggle('hidden');
+    daSortBtn.setAttribute('aria-expanded', String(!open));
+  });
+  daSortMenu.addEventListener('click', e => {
+    const b = e.target.closest('[data-dasort]');
+    if (!b) return;
+    daSort = b.dataset.dasort;
+    closeDaSort();
+    renderAccountsTab();
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.sort-wrap')) {
+      closeSort();
+      closeDaSort();
+    }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       closeSort();
+      closeDaSort();
       closeAlerts();
     }
   });
 
-  // Accounts date strip
+  // Accounts tab search, filters & person click-to-filter
+  $('#da-search').addEventListener('input', renderAccountsTab);
+  $('#da-filters').addEventListener('click', e => {
+    const clr = e.target.closest('[data-clear-person]');
+    if (clr) {
+      daPerson = '';
+      renderAccountsTab();
+      return;
+    }
+    const b = e.target.closest('[data-daf]');
+    if (!b) return;
+    daFilter = b.dataset.daf;
+    renderAccountsTab();
+  });
+  $('#da-people').addEventListener('click', e => {
+    const card = e.target.closest('[data-person]');
+    if (!card) return;
+    const p = card.dataset.person;
+    daPerson = (daPerson && daPKey(daPerson) === daPKey(p)) ? '' : p;
+    renderAccountsTab();
+  });
+  $('#da-people-head').addEventListener('click', e => {
+    if (!e.target.closest('[data-tog-settled]')) return;
+    daShowSettled = !daShowSettled;
+    renderAccountsTab();
+  });
+
+  // Summary date strip
   $('#acc-dates').addEventListener('click', e => {
     const b = e.target.closest('[data-day]');
     if (!b) return;
     selDate = b.dataset.day;
-    renderAccounts();
+    renderSummary();
   });
 
   // Stats ranges
@@ -1791,7 +2223,7 @@ main{max-width:1040px;padding:18px 16px 72px}
   }));
 
   const initHash = location.hash.slice(1);
-  if (['bookings', 'stats', 'accounts'].includes(initHash)) switchTab(initHash, false);
+  if (TABS.includes(initHash)) switchTab(initHash, false);
   if (key) loadOrders();
 })();
 </script>

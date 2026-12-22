@@ -25,7 +25,8 @@ main{max-width:1000px}
 .order .amt{font:500 24px var(--serif);color:var(--olive);text-align:right}
 .order .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin-top:16px}
-#sections{grid-template-columns:1fr 1fr}
+#sections{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:440px){.views button{font-size:13.5px;padding:0 4px}}
 .views button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--muted)}
 .views button[aria-selected=true]{background:#fff;color:var(--olive);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .scroll{overflow-x:auto}
@@ -85,6 +86,54 @@ dialog.wide-dlg{max-width:min(560px,95vw)}
 .tpl-prev-lbl{font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--olive);margin:0 0 6px}
 .tpl-prev{margin:0;font:400 13.5px/1.48 var(--sans);color:var(--ink);white-space:pre-line;word-break:break-word}
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2e8540;margin-right:5px;vertical-align:1px;box-shadow:0 0 0 3px rgba(46,133,64,.16)}
+/* Accounts section */
+#sections{grid-template-columns:minmax(0,1fr) minmax(0,1.26fr) minmax(0,1fr)}
+@media(max-width:460px){#sections button{padding:9px 4px;font-size:12.8px;white-space:nowrap}}
+.ac-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ac-holders{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ac-h-grid{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.ac-h-grid b{color:var(--olive);font-weight:700}
+.ac-sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ac-sec-hd h2{font-size:22px}
+.ac-p-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.ac-p-row:first-child{border-top:0;padding-top:4px}
+.ac-av{width:38px;height:38px;border-radius:50%;background:var(--soft);border:1px solid #e2d9c5;color:var(--olive);font:700 13.5px/1 var(--sans);display:grid;place-items:center;flex:none;margin-top:2px}
+.ac-p-name{font-weight:700;font-size:16px;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac-role{display:inline-block;padding:2px 7px;border-radius:999px;background:#eef3ea;color:var(--olive);font:700 11px/1.2 var(--sans)}
+.ac-p-sub{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.38}
+.ac-p-bal{text-align:right;white-space:nowrap}
+.ac-p-amt{display:block;font:600 22px/1.05 var(--serif);font-variant-numeric:tabular-nums}
+.ac-p-amt.pos{color:var(--ok)}
+.ac-p-amt.neg{color:var(--bad)}
+.ac-p-amt.zero{color:var(--muted)}
+.ac-p-tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;font:700 11px/1.2 var(--sans)}
+.ac-p-tag.pos{background:var(--okbg);color:var(--ok)}
+.ac-p-tag.neg{background:var(--badbg);color:var(--bad)}
+.ac-p-tag.zero{background:#eee;color:#666}
+.ac-p-acts{grid-column:2/-1;display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:460px){.ac-p-acts{grid-column:1/-1}}
+.ac-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ac-toolbar input[type=search]{flex:1;min-width:180px;min-height:42px;font-size:15px;padding:8px 12px}
+.ac-toolbar select{min-height:42px;padding:8px 11px;border:1.5px solid #d9d2c2;border-radius:11px;background:#fff;font:600 14px/1.2 var(--sans);color:var(--ink)}
+.ac-f-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.ac-f-chips .chip{min-height:36px;padding:6px 13px;font-size:13.5px}
+.ac-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--muted)}
+.ac-meta b{color:var(--ink)}
+.ac-l-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:13px 0;border-top:1px solid var(--line)}
+.ac-l-title{font-weight:700;font-size:15.5px;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ac-tag{display:inline-block;padding:2px 8px;border-radius:999px;font:700 11px/1.25 var(--sans)}
+.ac-tag.col{background:var(--okbg);color:var(--ok)}
+.ac-tag.exp{background:#fae9dd;color:#8c4223}
+.ac-tag.trf{background:#eef1f6;color:#334e68}
+.ac-l-meta{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.38}
+.ac-l-amt{font:600 21px/1.1 var(--serif);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ac-l-amt.col{color:var(--ok)}
+.ac-l-amt.exp{color:var(--bad)}
+.ac-l-amt.trf{color:var(--olive)}
+.ac-l-acts{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;margin-top:2px}
+.ac-pick-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ac-pick{border:1px solid #dfd7c5;background:var(--soft);color:var(--olive);border-radius:999px;padding:4px 10px;font:600 12.5px/1.2 var(--sans);cursor:pointer}
+.ac-pick:hover{background:#e9e1cf;border-color:var(--olive)}
 </style>
 </head>
 <body>
@@ -120,16 +169,53 @@ dialog.wide-dlg{max-width:min(560px,95vw)}
         <span class="nb-sub">Assigned when marked paid</span>
       </div>
     </div>
-    <div class="views" role="tablist" id="sections" style="margin:14px 0 0"><button role="tab" data-sec="coupons">🍽️ Coupons</button><button role="tab" data-sec="contrib">🙏 Contributions</button></div>
+    <div class="views" role="tablist" id="sections" style="margin:14px 0 0"><button role="tab" data-sec="coupons">🍽️ Coupons</button><button role="tab" data-sec="contrib">🙏 Contributions</button><button role="tab" data-sec="accounts">📒 Accounts</button></div>
     <div class="stats" id="stats"></div>
-    <div class="views" role="tablist" id="views"><button role="tab" data-view="review" aria-selected="true">Review</button><button role="tab" data-view="table" aria-selected="false">All entries</button><button role="tab" data-view="log" aria-selected="false">Activity log</button></div>
-    <div class="card">
-      <div class="row between" id="filters">
-        <div class="tabs" id="tabs"></div>
-        <input type="search" id="search" placeholder="Search coupon #, flat, name or amount" style="max-width:340px">
+    <div id="orders-panel">
+      <div class="views" role="tablist" id="views"><button role="tab" data-view="review" aria-selected="true">Review</button><button role="tab" data-view="table" aria-selected="false">All entries</button><button role="tab" data-view="log" aria-selected="false">Activity log</button></div>
+      <div class="card">
+        <div class="row between" id="filters">
+          <div class="tabs" id="tabs"></div>
+          <input type="search" id="search" placeholder="Search coupon #, flat, name or amount" style="max-width:340px">
+        </div>
+        <p class="muted" id="hint" style="margin-top:10px;font-size:14.5px">Match each credit in the bank app by amount, name or UPI ref, then Mark paid. WhatsApp opens with the ticket message for that resident: tap send.</p>
+        <div id="list" style="margin-top:8px"></div>
       </div>
-      <p class="muted" id="hint" style="margin-top:10px;font-size:14.5px">Match each credit in the bank app by amount, name or UPI ref, then Mark paid. WhatsApp opens with the ticket message for that resident: tap send.</p>
-      <div id="list" style="margin-top:8px"></div>
+    </div>
+
+    <div id="accounts-panel" class="hidden">
+      <div class="ac-actions">
+        <button class="btn primary small" type="button" id="ac-add-exp">+ Record expense</button>
+        <button class="btn line small" type="button" id="ac-add-trf">⇄ Transfer</button>
+        <button class="btn line small" type="button" id="ac-add-per">+ Add person</button>
+      </div>
+      <div class="ac-holders" id="ac-holders"></div>
+
+      <div class="card">
+        <div class="ac-sec-hd">
+          <h2>People &amp; <em>balances</em></h2>
+          <small class="muted" id="ac-people-meta"></small>
+        </div>
+        <div id="ac-people-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="ac-sec-hd">
+          <h2>Expenses &amp; <em>entries</em></h2>
+        </div>
+        <div class="ac-toolbar">
+          <input type="search" id="ac-search" placeholder="Search expense, person or category" aria-label="Search accounts entries">
+          <select id="ac-sort" aria-label="Sort entries">
+            <option value="latest">Latest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="amt-desc">Amount: High → Low</option>
+            <option value="amt-asc">Amount: Low → High</option>
+          </select>
+        </div>
+        <div class="ac-f-chips" id="ac-filters"></div>
+        <div class="ac-meta" id="ac-meta"></div>
+        <div id="ac-ledger-list" style="margin-top:6px"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -144,7 +230,8 @@ dialog.wide-dlg{max-width:min(560px,95vw)}
 const { mix, C, $, $$, esc, rupees, dateTime, time, api, statusUrl, couponFile, thanksFile, payQrFile, download, shareFile, toast } = P;
 const waNum = o => String(o.phone || '').replace(/\D/g, '').replace(/^(\d{10})$/, '91$1');
 const dlg = $('#dlg');
-let section = localStorage.getItem('pgl-sec') === 'contrib' ? 'contrib' : 'coupons';
+const savedSec = localStorage.getItem('pgl-sec');
+let section = ['coupons', 'contrib', 'accounts'].includes(savedSec) ? savedSec : 'coupons';
 // One booking can hold both a coupon part (meals) and a contribution part; each section shows only its own part.
 const inSec = o => section === 'coupons' ? o.meals > 0 : o.contribution > 0;
 const secAmt = o => section === 'coupons' ? o.amount - (o.contribution || 0) : (o.contribution || 0);
@@ -152,6 +239,7 @@ const together = o => o.meals > 0 && o.contribution > 0 ? (section === 'coupons'
 const sentAt = o => section === 'coupons' ? o.waSentAt : o.thanksSentAt;
 const send = o => section === 'coupons' ? showCoupon(o) : showThanks(o);
 let key = localStorage.getItem('pgl-admin') || '', by = localStorage.getItem('pgl-by') || '', orders = [], log = [], tab = 'pending', view = 'review';
+let accounts = null, acFilter = 'all', acSort = 'latest';
 let nextCouponNo = '001';
 
 const KACHING_URL = '/assets/audio/kaching.mp3';
@@ -296,9 +384,10 @@ async function load(fromLogin, silent) {
         toast(`💰 Flat ${latest.door} · ${latest.name} tapped “Yes, I’ve paid” (${rupees(latest.amount)})`);
       }
     }
-    const sig = JSON.stringify([incoming, res.nextCouponNo || res.nextTokenNo, res.dashInstalls]);
+    const sig = JSON.stringify([incoming, res.accounts, res.nextCouponNo || res.nextTokenNo, res.dashInstalls]);
     const changed = sig !== admLastSig;
     orders = incoming;
+    if (res.accounts) accounts = res.accounts;
     setNextNo(res);
     setDashInstalls(res);
     if (res.templates && window.PGLMessages && (!dlg.open)) PGLMessages.setOverrides(res.templates);
@@ -308,7 +397,7 @@ async function load(fromLogin, silent) {
     if (!silent || changed) {
       admLastSig = sig;
       render();
-      if (view === 'log') loadLog(silent);
+      if (view === 'log' && section !== 'accounts') loadLog(silent);
     }
   } catch (e) {
     if (e.code === 'auth') { localStorage.removeItem('pgl-admin'); $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#live-stamp').textContent = 'Payment desk'; $('#login-err').textContent = fromLogin ? e.message : ''; }
@@ -327,10 +416,20 @@ window.addEventListener('focus', syncAdmOnWake);
 const stLabel = o => o.status === 'pending' ? 'Waiting' : o.status === 'unpaid' ? 'Not paid' : o.status === 'paid' ? 'Paid' : 'Cancelled';
 
 function render() {
+  $$('#sections [data-sec]').forEach(b => b.setAttribute('aria-selected', b.dataset.sec === section));
+  const isAcc = section === 'accounts';
+  $('#orders-panel').classList.toggle('hidden', isAcc);
+  $('#accounts-panel').classList.toggle('hidden', !isAcc);
+  const h1 = $('#app h1');
+  if (h1) h1.textContent = isAcc ? 'Accounts' : 'Bookings';
+  if (isAcc) {
+    $('#sections').classList.remove('hidden');
+    renderAccountsAdmin();
+    return;
+  }
   const mine = orders.filter(inSec);
   const paid = mine.filter(o => o.status === 'paid'), pend = mine.filter(o => o.status === 'pending'), unpaid = mine.filter(o => o.status === 'unpaid');
   const sum = (a, f) => a.reduce((s, o) => s + f(o), 0);
-  $$('#sections [data-sec]').forEach(b => b.setAttribute('aria-selected', b.dataset.sec === section));
   const unsent = paid.filter(o => !sentAt(o)).length;
   $('#stats').innerHTML = (section === 'coupons' ? [
     [rupees(sum(paid, secAmt)), `received · ${paid.length} booking${paid.length === 1 ? '' : 's'}`],
@@ -366,7 +465,7 @@ function render() {
     return;
   }
   if (view === 'log') {
-    const what = l => ({ created: 'Booked', edited: 'Edited details', nexttoken: 'Set next coupon #', templates: 'Updated message templates', 'status:paid': 'Marked paid', 'status:unpaid': 'Marked not paid', 'status:pending': 'Moved back to waiting', 'status:cancelled': 'Cancelled', served: `Served ${l.count} meal${+l.count === 1 ? '' : 's'}`, 'credit:unmatched': '⚠ Payment not matched', whatsapp: 'Coupon sent on WhatsApp', 'whatsapp:thanks': 'Thank-you sent on WhatsApp', 'whatsapp:remind': 'Payment reminder sent', 'whatsapp:couponremind': 'Reminder coupon sent', saidpaid: 'Resident said paid', phone: 'Changed WhatsApp number', 'utr:claimed': 'Resident gave UPI ref' }[l.action] || l.action) + (l.action === 'status:paid' && l.by === 'auto' ? ' (auto)' : '');
+    const what = l => ({ created: 'Booked', edited: 'Edited details', nexttoken: 'Set next coupon #', templates: 'Updated message templates', 'accounts:holders': 'Changed collection receivers', 'person:save': 'Saved person', 'person:delete': 'Removed person', 'expense:add': 'Added expense', 'expense:edit': 'Edited expense', 'expense:delete': 'Deleted expense', 'transfer:add': 'Transferred funds', 'transfer:edit': 'Edited transfer', 'transfer:delete': 'Deleted transfer', 'status:paid': 'Marked paid', 'status:unpaid': 'Marked not paid', 'status:pending': 'Moved back to waiting', 'status:cancelled': 'Cancelled', served: `Served ${l.count} meal${+l.count === 1 ? '' : 's'}`, 'credit:unmatched': '⚠ Payment not matched', whatsapp: 'Coupon sent on WhatsApp', 'whatsapp:thanks': 'Thank-you sent on WhatsApp', 'whatsapp:remind': 'Payment reminder sent', 'whatsapp:couponremind': 'Reminder coupon sent', saidpaid: 'Resident said paid', phone: 'Changed WhatsApp number', 'utr:claimed': 'Resident gave UPI ref' }[l.action] || l.action) + (l.action === 'status:paid' && l.by === 'auto' ? ' (auto)' : '');
     const rows = log.filter(l => !s || [l.ref, String(l.door).replace('-', ''), String(l.by).toUpperCase(), String(l.detail || '').toUpperCase()].some(v => v.includes(s)));
     $('#list').innerHTML = rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>What</th><th>Flat</th><th>Ref</th><th>How</th><th>By</th><th>Details</th></tr></thead><tbody>${rows.map(l => `<tr><td data-l="Time">${esc(dateTime(l.time))}</td><td data-l="What"><b>${esc(what(l))}</b></td><td data-l="Flat">${esc(l.door)}</td><td data-l="Ref">${esc(l.ref)}</td><td data-l="How">${esc(l.method === 'qr' ? 'QR scan' : l.method === 'manual' ? 'Flat search' : l.method === 'sms' ? 'Bank SMS' : l.method)}</td><td data-l="By">${esc(l.by)}</td><td data-l="Details" style="max-width:340px;font-size:13px">${esc(l.detail || '')}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted" style="padding:20px 0">No activity yet.</p>`;
     return;
@@ -560,6 +659,7 @@ function openEdit(o) {
         note: $('#ed-note').value
       });
       Object.assign(o, r.order);
+      if (r.accounts) accounts = r.accounts;
       setNextNo(r);
       dlg.close(); render(); toast(`Saved ${o.door} · ${o.name}`);
     } catch (x) { $('#ed-err').textContent = x.message; btn.disabled = false; btn.textContent = 'Save changes'; }
@@ -582,7 +682,8 @@ function openDelete(o) {
   $('#del-yes').onclick = async () => {
     const btn = $('#del-yes'); btn.disabled = true; btn.textContent = 'Deleting…'; $('#del-err').textContent = '';
     try {
-      await api('adminDeleteOrder', { key, ref: o.ref, by });
+      const r = await api('adminDeleteOrder', { key, ref: o.ref, by });
+      if (r.accounts) accounts = r.accounts;
       orders = orders.filter(x => x.ref !== o.ref);
       log = log.filter(l => l.ref !== o.ref);
       dlg.close(); render(); toast(`Deleted ${o.door} (${o.ref})`);
@@ -610,7 +711,7 @@ $('#list').onclick = async e => {
   b.disabled = true;
   try {
     const r = await api('adminSetStatus', { key, ref: o.ref, status: act, by });
-    Object.assign(o, r.order); setNextNo(r); render();
+    Object.assign(o, r.order); if (r.accounts) accounts = r.accounts; setNextNo(r); render();
     toast(act === 'paid' ? `${o.door} marked paid${o.tokenNo ? ' · Coupon #' + o.tokenNo : ''}` : act === 'unpaid' ? `${o.door} marked not paid` : 'Updated');
     if (act === 'paid') send(o);
   } catch (x) { toast(x.message, 'bad'); b.disabled = false; }
@@ -782,7 +883,503 @@ async function showPayRemind(o) {
   $('#r-copy').onclick = async () => { try { await navigator.clipboard.writeText(msg); toast('Message copied'); } catch (e) { toast(msg); } };
 }
 
+// ---------- Accounts CRUD (People, Balances, Transfers, Receivers, Expenses) ----------
+const EXP_CATS = ['Food & Feast', 'Decor & Stage', 'Events & Prizes', 'Sound & DJ', 'Printing & Misc'];
+const acInitials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+const acSigned = n => n > 0 ? '+' + rupees(n) : n < 0 ? '−' + rupees(Math.abs(n)) : rupees(0);
+const acDateVal = iso => {
+  const ms = iso ? Date.parse(iso) : NaN;
+  const d = isNaN(ms) ? Date.now() : ms;
+  return new Date(d + 19800000).toISOString().slice(0, 10);
+};
+const acFmtDate = iso => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+};
+function acPersonBreakdown(p) {
+  const parts = [];
+  if (p.bookingIn > 0 && p.contribIn > 0) parts.push(`Collections ${rupees(p.collectionsIn)}`);
+  else if (p.bookingIn > 0) parts.push(`Bookings ${rupees(p.bookingIn)}`);
+  else if (p.contribIn > 0) parts.push(`Contributions ${rupees(p.contribIn)}`);
+  if (p.transfersIn > 0) parts.push(`Transferred in ${rupees(p.transfersIn)}`);
+  if (p.transfersOut > 0) parts.push(`Transferred out ${rupees(p.transfersOut)}`);
+  if (p.expensesPaid > 0) parts.push(`Paid ${rupees(p.expensesPaid)} (${p.expensesCount} ${p.expensesCount === 1 ? 'expense' : 'expenses'})`);
+  if (p.adjustment) parts.push(`Adjustment ${acSigned(p.adjustment)}`);
+  if (p.note) parts.push(p.note);
+  return parts.length ? parts.join(' · ') : 'No transactions yet';
+}
+
+function acLedgerEntries(acc) {
+  const out = [];
+  for (const c of (acc.collections || [])) {
+    out.push({
+      id: c.id,
+      kind: 'collection',
+      subkind: c.subkind,
+      title: c.title,
+      category: 'Collection',
+      person: c.person,
+      subtitle: c.subtitle,
+      note: '',
+      amount: +c.amount || 0,
+      date: c.date || ''
+    });
+  }
+  for (const e of (acc.expenses || [])) {
+    out.push({
+      id: e.id,
+      kind: 'expense',
+      title: e.title,
+      category: e.category || '',
+      person: e.paidBy,
+      subtitle: `Paid by ${e.paidBy}`,
+      note: e.note || '',
+      amount: +e.amount || 0,
+      date: e.date || e.createdAt || '',
+      raw: e
+    });
+  }
+  for (const t of (acc.transfers || [])) {
+    out.push({
+      id: t.id,
+      kind: 'transfer',
+      title: `${t.from} → ${t.to}`,
+      category: 'Transfer',
+      person: `${t.from} ${t.to}`,
+      from: t.from,
+      to: t.to,
+      subtitle: `Transfer from ${t.from} to ${t.to}`,
+      note: t.note || '',
+      amount: +t.amount || 0,
+      date: t.date || t.createdAt || '',
+      raw: t
+    });
+  }
+  return out;
+}
+
+function renderAccountsAdmin() {
+  const acc = accounts || { bookingHolder: 'Saba', contributionHolder: 'Saba', totals: { feastTotal: 0, contribTotal: 0, collectedTotal: 0, expensesTotal: 0, expensesCount: 0, transfersTotal: 0, transfersCount: 0, netBalance: 0 }, people: [{ name: 'Saba', balance: 0, canDelete: false }], collections: [], expenses: [], transfers: [] };
+  const t = acc.totals || {};
+  const activePeople = (acc.people || []).filter(p => p.balance !== 0).length;
+  $('#stats').innerHTML = [
+    [rupees(t.collectedTotal || 0), `collected · feast ${rupees(t.feastTotal || 0)} + fund ${rupees(t.contribTotal || 0)}`],
+    [rupees(t.expensesTotal || 0), `expenses · ${t.expensesCount || 0} recorded`],
+    [rupees(t.netBalance || 0), `net balance remaining`],
+    [activePeople, `${activePeople === 1 ? 'person' : 'people'} with active balance`]
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+  $('#ac-holders').innerHTML = `
+    <div class="ac-h-grid">
+      <span>Feast bookings (${rupees(t.feastTotal || 0)}): <b>${esc(acc.bookingHolder || 'Saba')}</b></span>
+      <span>Contributions (${rupees(t.contribTotal || 0)}): <b>${esc(acc.contributionHolder || 'Saba')}</b></span>
+    </div>
+    <button class="btn line small" type="button" id="ac-edit-holders">Change who receives</button>`;
+  $('#ac-edit-holders').onclick = () => openHoldersModal();
+
+  const pList = acc.people || [];
+  $('#ac-people-meta').textContent = `${pList.length} ${pList.length === 1 ? 'person' : 'people'}`;
+  $('#ac-people-list').innerHTML = pList.length ? pList.map(p => {
+    const cls = p.balance > 0 ? 'pos' : p.balance < 0 ? 'neg' : 'zero';
+    const tag = p.balance > 0 ? 'Holds funds' : p.balance < 0 ? 'To reimburse' : 'Settled';
+    const roles = [
+      p.isBookingHolder ? '<span class="ac-role">Receives bookings</span>' : '',
+      p.isContributionHolder ? '<span class="ac-role">Receives contributions</span>' : ''
+    ].filter(Boolean).join('');
+    const trfBtn = p.balance < 0
+      ? `<button class="btn line small" type="button" data-p-act="reimburse" data-name="${esc(p.name)}">Reimburse ${rupees(Math.abs(p.balance))}</button>`
+      : `<button class="btn line small" type="button" data-p-act="transfer" data-name="${esc(p.name)}">Transfer →</button>`;
+    return `<div class="ac-p-row">
+      <span class="ac-av" aria-hidden="true">${esc(acInitials(p.name))}</span>
+      <div>
+        <div class="ac-p-name"><span>${esc(p.name)}</span>${roles}</div>
+        <div class="ac-p-sub">${esc(acPersonBreakdown(p))}</div>
+      </div>
+      <div class="ac-p-bal">
+        <span class="ac-p-amt ${cls}">${acSigned(p.balance)}</span>
+        <span class="ac-p-tag ${cls}">${tag}</span>
+      </div>
+      <div class="ac-p-acts">
+        ${trfBtn}
+        <button class="btn line small" type="button" data-p-act="edit" data-name="${esc(p.name)}">Edit</button>
+        ${p.canDelete ? `<button class="btn danger small" type="button" data-p-act="delete" data-name="${esc(p.name)}">Remove</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : `<p class="muted" style="padding:12px 0">No people added yet.</p>`;
+
+  const allEntries = acLedgerEntries(acc);
+  const fCounts = {
+    all: allEntries.length,
+    expense: allEntries.filter(x => x.kind === 'expense').length,
+    collection: allEntries.filter(x => x.kind === 'collection').length,
+    transfer: allEntries.filter(x => x.kind === 'transfer').length
+  };
+  $('#ac-filters').innerHTML = [
+    ['all', 'All'],
+    ['expense', 'Expenses'],
+    ['collection', 'Collections'],
+    ['transfer', 'Transfers']
+  ].map(([k, lbl]) => `<button type="button" class="chip" data-acf="${k}" aria-pressed="${acFilter === k}">${lbl} (${fCounts[k]})</button>`).join('');
+
+  const q = ($('#ac-search').value || '').trim().toUpperCase();
+  let rows = allEntries.filter(it => {
+    if (acFilter !== 'all' && it.kind !== acFilter) return false;
+    if (!q) return true;
+    return [it.title, it.category, it.person, it.subtitle, it.note, String(it.amount)].some(v => String(v || '').toUpperCase().includes(q));
+  });
+
+  rows.sort((a, b) => {
+    if (acSort === 'oldest') return (a.date || '').localeCompare(b.date || '');
+    if (acSort === 'amt-desc') return b.amount - a.amount || (b.date || '').localeCompare(a.date || '');
+    if (acSort === 'amt-asc') return a.amount - b.amount || (b.date || '').localeCompare(a.date || '');
+    return (b.date || '').localeCompare(a.date || '');
+  });
+
+  const shownExp = rows.filter(x => x.kind === 'expense').reduce((s, x) => s + x.amount, 0);
+  const shownCol = rows.filter(x => x.kind === 'collection').reduce((s, x) => s + x.amount, 0);
+  const shownTrf = rows.filter(x => x.kind === 'transfer').reduce((s, x) => s + x.amount, 0);
+  const rightMeta = acFilter === 'expense' ? `<b>${rupees(shownExp)}</b> total expenses`
+    : acFilter === 'collection' ? `<b>${rupees(shownCol)}</b> collected`
+    : acFilter === 'transfer' ? `<b>${rupees(shownTrf)}</b> transferred`
+    : `<b>${rupees(shownCol)}</b> in · <b>${rupees(shownExp)}</b> spent`;
+  $('#ac-meta').innerHTML = `<span>Showing <b>${rows.length}</b> ${rows.length === 1 ? 'entry' : 'entries'}</span><span>${rightMeta}</span>`;
+
+  $('#ac-ledger-list').innerHTML = rows.length ? rows.map(it => {
+    if (it.kind === 'collection') {
+      return `<div class="ac-l-row">
+        <div>
+          <div class="ac-l-title"><span>${esc(it.title)}</span><span class="ac-tag col">Collection</span></div>
+          <div class="ac-l-meta">${esc(it.subtitle)} · Received by <b>${esc(it.person)}</b></div>
+        </div>
+        <div class="ac-l-amt col">+${rupees(it.amount)}</div>
+        <div class="ac-l-acts"><button class="btn line small" type="button" data-l-act="holders">Change receiver</button></div>
+      </div>`;
+    }
+    if (it.kind === 'transfer') {
+      return `<div class="ac-l-row">
+        <div>
+          <div class="ac-l-title"><span>${esc(it.title)}</span><span class="ac-tag trf">Transfer</span></div>
+          <div class="ac-l-meta">${esc(acFmtDate(it.date))}${it.note ? ` · ${esc(it.note)}` : ''}</div>
+        </div>
+        <div class="ac-l-amt trf">⇄ ${rupees(it.amount)}</div>
+        <div class="ac-l-acts">
+          <button class="btn line small" type="button" data-l-act="edit-trf" data-id="${esc(it.id)}">Edit</button>
+          <button class="btn danger small" type="button" data-l-act="del-trf" data-id="${esc(it.id)}">Delete</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="ac-l-row">
+      <div>
+        <div class="ac-l-title"><span>${esc(it.title)}</span>${it.category ? `<span class="ac-tag exp">${esc(it.category)}</span>` : ''}</div>
+        <div class="ac-l-meta">Paid by <b>${esc(it.person)}</b> · ${esc(acFmtDate(it.date))}${it.note ? ` · ${esc(it.note)}` : ''}</div>
+      </div>
+      <div class="ac-l-amt exp">−${rupees(it.amount)}</div>
+      <div class="ac-l-acts">
+        <button class="btn line small" type="button" data-l-act="edit-exp" data-id="${esc(it.id)}">Edit</button>
+        <button class="btn danger small" type="button" data-l-act="del-exp" data-id="${esc(it.id)}">Delete</button>
+      </div>
+    </div>`;
+  }).join('') : `<p class="muted" style="padding:18px 0">No matching entries yet.</p>`;
+}
+
+function personChipsHtml(targetId) {
+  const names = (accounts && accounts.people || []).map(p => p.name);
+  if (!names.length) return '';
+  return `<div class="ac-pick-chips">${names.map(n => `<button type="button" class="ac-pick" data-fill="${targetId}" data-val="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+}
+
+function wireQuickPicks(root) {
+  root.querySelectorAll('[data-fill]').forEach(btn => {
+    btn.onclick = () => {
+      const inp = document.getElementById(btn.dataset.fill);
+      if (inp) { inp.value = btn.dataset.val; inp.focus(); }
+    };
+  });
+}
+
+function openHoldersModal() {
+  const acc = accounts || {};
+  dlgFoot(false);
+  $('#dlg-body').innerHTML = `<h3>Who receives collections</h3>
+    <p class="muted" style="margin-top:4px;font-size:13.5px;text-align:left">By default all paid feast bookings and contributions are credited to Saba. Change who holds either stream below — balances update automatically.</p>
+    <form class="ed-form" id="ac-hf" novalidate>
+      <div class="ed-f">
+        <label for="ac-bh">Feast bookings (${rupees((acc.totals && acc.totals.feastTotal) || 0)})</label>
+        <input id="ac-bh" type="text" maxlength="40" value="${esc(acc.bookingHolder || 'Saba')}" placeholder="e.g. Saba">
+        ${personChipsHtml('ac-bh')}
+      </div>
+      <div class="ed-f">
+        <label for="ac-ch">Contributions (${rupees((acc.totals && acc.totals.contribTotal) || 0)})</label>
+        <input id="ac-ch" type="text" maxlength="40" value="${esc(acc.contributionHolder || 'Saba')}" placeholder="e.g. Saba">
+        ${personChipsHtml('ac-ch')}
+      </div>
+      <p class="err" id="ac-herr" style="margin:0"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn line small" type="button" id="ac-hcancel">Cancel</button>
+        <button class="btn primary small" type="submit" id="ac-hsave">Save receivers</button>
+      </div>
+    </form>`;
+  wireQuickPicks($('#dlg-body'));
+  $('#ac-hcancel').onclick = () => dlg.close();
+  $('#ac-hf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#ac-hsave'); btn.disabled = true; btn.textContent = 'Saving…'; $('#ac-herr').textContent = '';
+    try {
+      const r = await api('adminSetCollectionHolders', {
+        key, by,
+        bookingHolder: $('#ac-bh').value.trim(),
+        contributionHolder: $('#ac-ch').value.trim()
+      });
+      accounts = r.accounts;
+      dlg.close(); render(); toast('Updated collection receivers');
+    } catch (x) { $('#ac-herr').textContent = x.message; btn.disabled = false; btn.textContent = 'Save receivers'; }
+  };
+  if (!dlg.open) dlg.showModal();
+}
+
+function openPersonModal(person) {
+  const isEdit = !!person;
+  dlgFoot(false);
+  $('#dlg-body').innerHTML = `<h3>${isEdit ? `Edit ${esc(person.name)}` : 'Add person'}</h3>
+    <p class="muted" style="margin-top:4px;font-size:13.5px;text-align:left">${isEdit ? 'Renaming updates their name across all expenses, transfers and collections.' : 'Add a committee member to track their balance, transfers or expenses.'}</p>
+    <form class="ed-form" id="ac-pf" novalidate>
+      <div class="ed-f">
+        <label for="ac-pname">Name</label>
+        <input id="ac-pname" type="text" maxlength="40" value="${esc(isEdit ? person.name : '')}" placeholder="e.g. Karthik">
+      </div>
+      <div class="ed-f">
+        <label for="ac-padj">Opening / manual balance adjustment (₹, optional)</label>
+        <input id="ac-padj" type="number" step="1" value="${isEdit ? (person.adjustment || 0) : 0}">
+        <p class="ed-sub">Leave 0 normally. Positive = extra festival cash held; negative = extra amount to reimburse.</p>
+      </div>
+      <div class="ed-f">
+        <label for="ac-pnote">Note (optional)</label>
+        <input id="ac-pnote" type="text" maxlength="160" value="${esc(isEdit ? (person.note || '') : '')}" placeholder="e.g. Decor lead">
+      </div>
+      <p class="err" id="ac-perr" style="margin:0"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn line small" type="button" id="ac-pcancel">Cancel</button>
+        <button class="btn primary small" type="submit" id="ac-psave">${isEdit ? 'Save changes' : 'Add person'}</button>
+      </div>
+    </form>`;
+  $('#ac-pcancel').onclick = () => dlg.close();
+  $('#ac-pf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#ac-psave'); btn.disabled = true; btn.textContent = 'Saving…'; $('#ac-perr').textContent = '';
+    try {
+      const r = await api('adminSavePerson', {
+        key, by,
+        origName: isEdit ? person.name : '',
+        name: $('#ac-pname').value.trim(),
+        adjustment: +$('#ac-padj').value || 0,
+        note: $('#ac-pnote').value.trim()
+      });
+      accounts = r.accounts;
+      dlg.close(); render(); toast(isEdit ? 'Person updated' : 'Person added');
+    } catch (x) { $('#ac-perr').textContent = x.message; btn.disabled = false; btn.textContent = isEdit ? 'Save changes' : 'Add person'; }
+  };
+  if (!dlg.open) dlg.showModal();
+  $('#ac-pname').focus();
+}
+
+function openTransferModal(trf, preset) {
+  const isEdit = !!trf;
+  const defFrom = isEdit ? trf.from : ((preset && preset.from) || (accounts && accounts.bookingHolder) || 'Saba');
+  const defTo = isEdit ? trf.to : ((preset && preset.to) || '');
+  const defAmt = isEdit ? trf.amount : ((preset && preset.amount) || '');
+  const defNote = isEdit ? (trf.note || '') : ((preset && preset.note) || '');
+  dlgFoot(false);
+  $('#dlg-body').innerHTML = `<h3>${isEdit ? 'Edit transfer' : 'Transfer funds'}</h3>
+    <p class="muted" style="margin-top:4px;font-size:13.5px;text-align:left">Move festival money from one person to another (for advances or reimbursements). Type a new name or pick below.</p>
+    <form class="ed-form" id="ac-tf" novalidate>
+      <div class="ed-f">
+        <label for="ac-tfrom">From</label>
+        <input id="ac-tfrom" type="text" maxlength="40" value="${esc(defFrom)}" placeholder="Who is sending">
+        ${personChipsHtml('ac-tfrom')}
+      </div>
+      <div class="ed-f">
+        <label for="ac-tto">To (enter new name or pick existing)</label>
+        <input id="ac-tto" type="text" maxlength="40" value="${esc(defTo)}" placeholder="Who is receiving">
+        ${personChipsHtml('ac-tto')}
+      </div>
+      <div class="ed-2">
+        <div class="ed-f"><label for="ac-tamt">Amount (₹)</label><input id="ac-tamt" type="number" min="1" step="1" value="${esc(defAmt)}" placeholder="e.g. 5000"></div>
+        <div class="ed-f"><label for="ac-tdate">Date</label><input id="ac-tdate" type="date" value="${esc(acDateVal(isEdit ? trf.date : ''))}"></div>
+      </div>
+      <div class="ed-f">
+        <label for="ac-tnote">Note (optional)</label>
+        <input id="ac-tnote" type="text" maxlength="160" value="${esc(defNote)}" placeholder="e.g. Advance for stage decor">
+      </div>
+      <p class="err" id="ac-terr" style="margin:0"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn line small" type="button" id="ac-tcancel">Cancel</button>
+        <button class="btn primary small" type="submit" id="ac-tsave">${isEdit ? 'Save transfer' : 'Record transfer'}</button>
+      </div>
+    </form>`;
+  wireQuickPicks($('#dlg-body'));
+  $('#ac-tcancel').onclick = () => dlg.close();
+  $('#ac-tf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#ac-tsave'); btn.disabled = true; btn.textContent = 'Saving…'; $('#ac-terr').textContent = '';
+    try {
+      const r = await api('adminSaveTransfer', {
+        key, by,
+        id: isEdit ? trf.id : '',
+        from: $('#ac-tfrom').value.trim(),
+        to: $('#ac-tto').value.trim(),
+        amount: +$('#ac-tamt').value || 0,
+        date: $('#ac-tdate').value,
+        note: $('#ac-tnote').value.trim()
+      });
+      accounts = r.accounts;
+      dlg.close(); render(); toast(isEdit ? 'Transfer updated' : 'Transfer recorded');
+    } catch (x) { $('#ac-terr').textContent = x.message; btn.disabled = false; btn.textContent = isEdit ? 'Save transfer' : 'Record transfer'; }
+  };
+  if (!dlg.open) dlg.showModal();
+  (defTo ? $('#ac-tamt') : $('#ac-tto')).focus();
+}
+
+function openExpenseModal(exp) {
+  const isEdit = !!exp;
+  const defPaidBy = isEdit ? exp.paidBy : ((accounts && accounts.bookingHolder) || 'Saba');
+  dlgFoot(false);
+  $('#dlg-body').innerHTML = `<h3>${isEdit ? 'Edit expense' : 'Record expense'}</h3>
+    <p class="muted" style="margin-top:4px;font-size:13.5px;text-align:left">Deducts automatically from the payer’s festival balance (or marks them to be reimbursed if paid out of pocket).</p>
+    <form class="ed-form" id="ac-ef" novalidate>
+      <div class="ed-f">
+        <label for="ac-etitle">Expense description</label>
+        <input id="ac-etitle" type="text" maxlength="80" value="${esc(isEdit ? exp.title : '')}" placeholder="e.g. Shamiana, tables & chairs">
+      </div>
+      <div class="ed-2">
+        <div class="ed-f"><label for="ac-eamt">Amount (₹)</label><input id="ac-eamt" type="number" min="1" step="1" value="${esc(isEdit ? exp.amount : '')}" placeholder="e.g. 8500"></div>
+        <div class="ed-f"><label for="ac-edate">Date</label><input id="ac-edate" type="date" value="${esc(acDateVal(isEdit ? exp.date : ''))}"></div>
+      </div>
+      <div class="ed-f">
+        <label for="ac-epaidby">Who paid? (pick existing or enter new name)</label>
+        <input id="ac-epaidby" type="text" maxlength="40" value="${esc(defPaidBy)}" placeholder="e.g. Saba or Karthik">
+        ${personChipsHtml('ac-epaidby')}
+      </div>
+      <div class="ed-f">
+        <label for="ac-ecat">Category (optional)</label>
+        <input id="ac-ecat" type="text" maxlength="32" value="${esc(isEdit ? (exp.category || '') : '')}" placeholder="e.g. Decor & Stage">
+        <div class="ac-pick-chips">${EXP_CATS.map(c => `<button type="button" class="ac-pick" data-fill="ac-ecat" data-val="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      </div>
+      <div class="ed-f">
+        <label for="ac-enote">Note / vendor / bill ref (optional)</label>
+        <input id="ac-enote" type="text" maxlength="160" value="${esc(isEdit ? (exp.note || '') : '')}" placeholder="e.g. Paid via UPI to vendor">
+      </div>
+      <p class="err" id="ac-eerr" style="margin:0"></p>
+      <div class="row" style="justify-content:flex-end;margin-top:4px">
+        <button class="btn line small" type="button" id="ac-ecancel">Cancel</button>
+        <button class="btn primary small" type="submit" id="ac-esave">${isEdit ? 'Save expense' : 'Record expense'}</button>
+      </div>
+    </form>`;
+  wireQuickPicks($('#dlg-body'));
+  $('#ac-ecancel').onclick = () => dlg.close();
+  $('#ac-ef').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#ac-esave'); btn.disabled = true; btn.textContent = 'Saving…'; $('#ac-eerr').textContent = '';
+    try {
+      const r = await api('adminSaveExpense', {
+        key, by,
+        id: isEdit ? exp.id : '',
+        title: $('#ac-etitle').value.trim(),
+        amount: +$('#ac-eamt').value || 0,
+        date: $('#ac-edate').value,
+        paidBy: $('#ac-epaidby').value.trim(),
+        category: $('#ac-ecat').value.trim(),
+        note: $('#ac-enote').value.trim()
+      });
+      accounts = r.accounts;
+      dlg.close(); render(); toast(isEdit ? 'Expense updated' : 'Expense recorded');
+    } catch (x) { $('#ac-eerr').textContent = x.message; btn.disabled = false; btn.textContent = isEdit ? 'Save expense' : 'Record expense'; }
+  };
+  if (!dlg.open) dlg.showModal();
+  $('#ac-etitle').focus();
+}
+
+$('#ac-add-exp').onclick = () => openExpenseModal(null);
+$('#ac-add-trf').onclick = () => openTransferModal(null);
+$('#ac-add-per').onclick = () => openPersonModal(null);
+$('#ac-search').oninput = () => renderAccountsAdmin();
+$('#ac-sort').onchange = () => { acSort = $('#ac-sort').value; renderAccountsAdmin(); };
+$('#ac-filters').onclick = e => {
+  const b = e.target.closest('[data-acf]');
+  if (!b) return;
+  acFilter = b.dataset.acf;
+  renderAccountsAdmin();
+};
+$('#ac-people-list').onclick = async e => {
+  const b = e.target.closest('[data-p-act]');
+  if (!b || !accounts) return;
+  const p = (accounts.people || []).find(x => x.name === b.dataset.name);
+  if (!p) return;
+  const act = b.dataset.pAct;
+  if (act === 'transfer') return openTransferModal(null, { from: p.name });
+  if (act === 'reimburse') return openTransferModal(null, { from: accounts.bookingHolder || 'Saba', to: p.name, amount: Math.abs(p.balance), note: 'Reimbursement' });
+  if (act === 'edit') return openPersonModal(p);
+  if (act === 'delete') {
+    if (!confirm(`Remove ${p.name} from People?`)) return;
+    b.disabled = true;
+    try {
+      const r = await api('adminDeletePerson', { key, by, name: p.name });
+      accounts = r.accounts;
+      render(); toast(`Removed ${p.name}`);
+    } catch (x) { toast(x.message, 'bad'); b.disabled = false; }
+  }
+};
+$('#ac-ledger-list').onclick = async e => {
+  const b = e.target.closest('[data-l-act]');
+  if (!b || !accounts) return;
+  const act = b.dataset.lAct, id = b.dataset.id;
+  if (act === 'holders') return openHoldersModal();
+  if (act === 'edit-exp') {
+    const ex = (accounts.expenses || []).find(x => x.id === id);
+    if (ex) openExpenseModal(ex);
+    return;
+  }
+  if (act === 'del-exp') {
+    const ex = (accounts.expenses || []).find(x => x.id === id);
+    if (!ex || !confirm(`Delete expense "${ex.title}" (${rupees(ex.amount)})?`)) return;
+    b.disabled = true;
+    try {
+      const r = await api('adminDeleteExpense', { key, by, id });
+      accounts = r.accounts;
+      render(); toast('Expense deleted');
+    } catch (x) { toast(x.message, 'bad'); b.disabled = false; }
+    return;
+  }
+  if (act === 'edit-trf') {
+    const tr = (accounts.transfers || []).find(x => x.id === id);
+    if (tr) openTransferModal(tr);
+    return;
+  }
+  if (act === 'del-trf') {
+    const tr = (accounts.transfers || []).find(x => x.id === id);
+    if (!tr || !confirm(`Delete transfer ${tr.from} → ${tr.to} (${rupees(tr.amount)})?`)) return;
+    b.disabled = true;
+    try {
+      const r = await api('adminDeleteTransfer', { key, by, id });
+      accounts = r.accounts;
+      render(); toast('Transfer deleted');
+    } catch (x) { toast(x.message, 'bad'); b.disabled = false; }
+  }
+};
+
 $('#csv').onclick = () => {
+  if (section === 'accounts' && accounts) {
+    const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const pRows = [['Section', 'Person / Title', 'Category / Status', 'Who', 'Amount', 'Date', 'Details'].map(escCsv).join(',')];
+    (accounts.people || []).forEach(p => {
+      pRows.push(['Balance', p.name, p.balance > 0 ? 'Holds funds' : p.balance < 0 ? 'To reimburse' : 'Settled', p.name, p.balance, '', acPersonBreakdown(p)].map(escCsv).join(','));
+    });
+    acLedgerEntries(accounts).forEach(it => {
+      const signed = it.kind === 'expense' ? -it.amount : it.amount;
+      pRows.push([it.kind, it.title, it.category, it.person, signed, it.date, it.note || it.subtitle].map(escCsv).join(','));
+    });
+    return download(new Blob([pRows.join('\n')], { type: 'text/csv' }), 'sangamam-accounts.csv');
+  }
   if (view === 'log') {
     const cols = ['time', 'action', 'count', 'door', 'ref', 'method', 'by', 'detail'];
     const rows = [cols.join(',')].concat(log.map(l => cols.map(c => `"${String(l[c] ?? '').replace(/"/g, '""')}"`).join(',')));
