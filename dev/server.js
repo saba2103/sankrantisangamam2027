@@ -36,7 +36,9 @@ const store = {
   getDashInstalls: () => load().dashInstalls || {},
   setDashInstalls: m => { const d = load(); d.dashInstalls = m || {}; save(d); },
   getPushSubs: () => load().pushSubs || {},
-  setPushSubs: m => { const d = load(); d.pushSubs = m || {}; save(d); }
+  setPushSubs: m => { const d = load(); d.pushSubs = m || {}; save(d); },
+  getAccounts: () => load().accounts || {},
+  setAccounts: a => { const d = load(); d.accounts = a || {}; save(d); }
 };
 const ensureVapid = () => {
   const d = load();
