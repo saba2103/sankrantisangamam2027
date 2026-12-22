@@ -79,6 +79,7 @@ main{max-width:1040px;padding:18px 16px 72px}
 .f-badge[aria-pressed=true] .cnt{background:rgba(255,255,255,.2);color:#fff}
 .f-badge[data-f="contributions"][aria-pressed=true]{background:var(--contrib-bg);border-color:var(--contrib-bg)}
 .f-badge[data-f="booked"][aria-pressed=true]{background:var(--feast-bg);border-color:var(--feast-bg)}
+.f-badge[data-f="unpaid"][aria-pressed=true]{background:#b4490e;border-color:#b4490e}
 .f-badge[data-f="pending"][aria-pressed=true]{background:#9a6308;border-color:#9a6308}
 
 .b-meta{margin-top:12px;font-size:11.4px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
@@ -125,6 +126,7 @@ main{max-width:1040px;padding:18px 16px 72px}
 .hc-badge.ok{background:#dff0dd;color:#1b5e2b}
 .hc.contrib .hc-badge.ok{background:#f3dfd5;color:#7a3a25}
 .hc-badge.pend{background:#fbe9c3;color:#875300}
+.hc-badge.unpaid{background:#fde2c8;color:#8c380c;border:1px solid #ecb98e}
 .hc-badge.claimed{background:#fde2b8;color:#7c3800;border:1px solid #ecc07e}
 
 .hc-amt{flex:none;font:600 22px/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -610,14 +612,19 @@ main{max-width:1040px;padding:18px 16px 72px}
     return parts.join(' · ');
   }
 
+  const isUnconfirmed = s => s === 'pending' || s === 'unpaid';
+
   function renderCard(it) {
     const isFeast = it.kind === 'feast';
     const isPaid = it.status === 'paid';
+    const isUnpaid = it.status === 'unpaid';
     if (isFeast) {
-      const tokLabel = isPaid && it.tokenNo ? `#${esc(it.tokenNo)}` : (isPaid ? esc(it.ref) : 'WAIT');
+      const tokLabel = isPaid && it.tokenNo ? `#${esc(it.tokenNo)}` : (isPaid ? esc(it.ref) : isUnpaid ? 'DUE' : 'WAIT');
       const tokCls = isPaid && it.tokenNo ? 'hc-tok' : 'hc-tok wait';
       const statusPill = isPaid
         ? `<span class="hc-badge ok">${it.used >= it.meals ? 'Completed' : it.used > 0 ? `${it.used}/${it.meals} entered` : 'Booked'}</span>`
+        : isUnpaid
+        ? `<span class="hc-badge unpaid">Pending payment</span>`
         : (it.saidPaidAt ? `<span class="hc-badge claimed">Said paid · Verify</span>` : `<span class="hc-badge pend">To be confirmed</span>`);
       const split = guestSplitText(it);
       return `<article class="hc feast" aria-label="Feast booking, Flat ${esc(it.door)}, ${esc(it.name)}">
@@ -644,6 +651,8 @@ main{max-width:1040px;padding:18px 16px 72px}
     }
     const statusPill = isPaid
       ? `<span class="hc-badge ok">Confirmed</span>`
+      : isUnpaid
+      ? `<span class="hc-badge unpaid">Pending payment</span>`
       : (it.saidPaidAt ? `<span class="hc-badge claimed">Said paid · Verify</span>` : `<span class="hc-badge pend">To be confirmed</span>`);
     return `<article class="hc contrib" aria-label="Contribution, Flat ${esc(it.door)}, ${esc(it.name)}">
       <div class="hc-stub">
@@ -675,12 +684,14 @@ main{max-width:1040px;padding:18px 16px 72px}
       all: allItems.length,
       contributions: allItems.filter(x => x.kind === 'contribution').length,
       booked: allItems.filter(x => x.kind === 'feast' && x.status === 'paid').length,
+      unpaid: allItems.filter(x => x.status === 'unpaid').length,
       pending: allItems.filter(x => x.status === 'pending').length
     };
     $('#b-filters').innerHTML = [
       ['all', 'All'],
       ['contributions', 'Contributions'],
       ['booked', 'Booked'],
+      ['unpaid', 'Pending payment'],
       ['pending', 'To be confirmed']
     ].map(([k, lbl]) => `<button type="button" class="f-badge" data-f="${k}" aria-pressed="${bFilter === k}"><span>${lbl}</span><span class="cnt">${counts[k]}</span></button>`).join('');
 
@@ -688,6 +699,7 @@ main{max-width:1040px;padding:18px 16px 72px}
     let list = allItems.filter(it => {
       if (bFilter === 'contributions' && it.kind !== 'contribution') return false;
       if (bFilter === 'booked' && !(it.kind === 'feast' && it.status === 'paid')) return false;
+      if (bFilter === 'unpaid' && it.status !== 'unpaid') return false;
       if (bFilter === 'pending' && it.status !== 'pending') return false;
       if (!q) return true;
       return [it.door, it.name, it.tokenNo, it.ref, String(it.amount)].some(v => String(v || '').toUpperCase().replace(/[\s-]/g, '').includes(q));
@@ -705,7 +717,7 @@ main{max-width:1040px;padding:18px 16px 72px}
     $$('#sort-menu [data-sort]').forEach(btn => btn.setAttribute('aria-checked', String(btn.dataset.sort === bSort)));
 
     const paidShownAmt = list.filter(x => x.status === 'paid').reduce((s, x) => s + x.amount, 0);
-    const pendShownAmt = list.filter(x => x.status === 'pending').reduce((s, x) => s + x.amount, 0);
+    const pendShownAmt = list.filter(x => isUnconfirmed(x.status)).reduce((s, x) => s + x.amount, 0);
     const totHtml = list.length
       ? `<span class="b-meta-tot">${rupees(paidShownAmt)}${pendShownAmt ? ` <span class="b-meta-pend">(${rupees(pendShownAmt)} pending)</span>` : ''}</span>`
       : '';
@@ -729,7 +741,7 @@ main{max-width:1040px;padding:18px 16px 72px}
       return;
     }
     const paid = orders.filter(o => o.status === 'paid');
-    const pend = orders.filter(o => o.status === 'pending');
+    const pend = orders.filter(o => isUnconfirmed(o.status));
 
     // Confirmed amounts & splits
     let overallAmt = 0, contribAmt = 0, highestContrib = 0, highestDoor = '';
@@ -759,9 +771,13 @@ main{max-width:1040px;padding:18px 16px 72px}
       }
     }
 
-    // Pending amounts & counts
+    // Pending (to be confirmed + pending payment) amounts & counts
     let pendFeastAmt = 0, pendContribAmt = 0, pendFeastCnt = 0, pendContribCnt = 0;
+    let toConfirmCnt = 0, unpaidCnt = 0;
     for (const o of pend) {
+      const nItems = (+o.meals > 0 ? 1 : 0) + (+o.contribution > 0 ? 1 : 0);
+      if (o.status === 'unpaid') unpaidCnt += nItems;
+      else toConfirmCnt += nItems;
       if (+o.meals > 0) { pendFeastCnt++; pendFeastAmt += feastAmtOf(o); }
       if (+o.contribution > 0) { pendContribCnt++; pendContribAmt += +o.contribution || 0; }
     }
@@ -807,10 +823,10 @@ main{max-width:1040px;padding:18px 16px 72px}
         </div>
       </article>
       <article class="m-card m-pend">
-        <div><p class="m-lbl">Pending confirmation</p><p class="m-val">${num(pendTotalCnt)}</p></div>
+        <div><p class="m-lbl">Pending entries</p><p class="m-val">${num(pendTotalCnt)}</p></div>
         <div class="m-splits">
-          <div class="m-split"><span>Feast</span><b>${num(pendFeastCnt)}</b></div>
-          <div class="m-split"><span>Contributions</span><b>${num(pendContribCnt)}</b></div>
+          <div class="m-split"><span>To be confirmed</span><b>${num(toConfirmCnt)}</b></div>
+          <div class="m-split"><span>Pending payment</span><b>${num(unpaidCnt)}</b></div>
         </div>
       </article>`;
 
@@ -853,9 +869,9 @@ main{max-width:1040px;padding:18px 16px 72px}
     const dFeast = dayItems.filter(x => x.kind === 'feast');
     const dContrib = dayItems.filter(x => x.kind === 'contribution');
     const dFeastPaidList = dFeast.filter(x => x.status === 'paid');
-    const dFeastPendList = dFeast.filter(x => x.status === 'pending');
+    const dFeastPendList = dFeast.filter(x => isUnconfirmed(x.status));
     const dContribPaidList = dContrib.filter(x => x.status === 'paid');
-    const dContribPendList = dContrib.filter(x => x.status === 'pending');
+    const dContribPendList = dContrib.filter(x => isUnconfirmed(x.status));
 
     const dFeastPaid = dFeastPaidList.reduce((s, x) => s + x.amount, 0);
     const dFeastPend = dFeastPendList.reduce((s, x) => s + x.amount, 0);
@@ -1600,6 +1616,8 @@ main{max-width:1040px;padding:18px 16px 72px}
             newlySaid.push(o);
           } else if (o.status === 'paid') {
             knownSaidPaid.add(o.ref);
+          } else if (!o.saidPaidAt) {
+            knownSaidPaid.delete(o.ref);
           }
         });
         if (newlySaid.length) {

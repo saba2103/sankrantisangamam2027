@@ -338,7 +338,7 @@ function pglCore(env) {
       return res;
     },
 
-    // Returns only desk-confirmed (paid) bookings for this device's saved {ref, viewKey} list.
+    // Returns desk-confirmed (paid) and desk-marked unpaid (not paid) bookings for this device's saved {ref, viewKey} list.
     myOrders: function (p) {
       var items = Array.isArray(p.items) ? p.items.slice(0, 25) : [];
       var seen = {}, orders = [], prune = [];
@@ -352,17 +352,22 @@ function pglCore(env) {
           prune.push(ref);
           continue;
         }
-        if (o.status === 'paid') {
+        if (o.status === 'paid' || o.status === 'unpaid') {
           var out = publicOrder(o);
           out.viewKey = o.viewKey;
+          out.phone = o.phone || '';
           orders.push(out);
         }
       }
       orders.sort(function (a, b) {
+        var ua = a.status === 'unpaid' ? 0 : 1, ub = b.status === 'unpaid' ? 0 : 1;
+        if (ua !== ub) return ua - ub;
         var ta = a.paidAt || a.createdAt || '', tb = b.paidAt || b.createdAt || '';
         return ta < tb ? 1 : ta > tb ? -1 : 0;
       });
-      return { orders: orders, prune: prune };
+      var res = { orders: orders, prune: prune };
+      if (upi()) res.upiId = upi();
+      return res;
     },
 
     // Resident fixes their WhatsApp number from their booking page.
@@ -428,7 +433,7 @@ function pglCore(env) {
     adminSetStatus: function (p) {
       requireKey(p.key, 'admin');
       var status = p.status;
-      if (['paid', 'pending', 'cancelled'].indexOf(status) < 0) throw err('input', 'Bad status');
+      if (['paid', 'pending', 'unpaid', 'cancelled'].indexOf(status) < 0) throw err('input', 'Bad status');
       return env.withLock(function () {
         var o = env.store.getOrder(str(p.ref, 8).toUpperCase());
         if (!o) throw err('notfound', 'Booking not found');
@@ -436,6 +441,7 @@ function pglCore(env) {
         var patch = { status: status, paidAt: status === 'paid' ? env.now() : '', paidBy: status === 'paid' ? str(p.by, 30) : '' };
         if (status === 'paid' && +o.meals > 0 && !o.tokenNo) patch.tokenNo = issueTokenNo();
         else if (status !== 'paid' && o.tokenNo) patch.tokenNo = '';
+        if (status === 'unpaid') patch.saidPaidAt = '';
         env.store.updateOrder(o.ref, patch);
         log(o, 'status:' + status, 0, 'admin', p.by, patch.tokenNo ? 'Coupon #' + patch.tokenNo : '');
         for (var k in patch) o[k] = patch[k];
@@ -468,7 +474,7 @@ function pglCore(env) {
         var used = p.used != null ? Math.floor(+p.used || 0) : (+o.used || 0);
         if (used < 0 || used > meals) throw err('input', 'Served meals must be between 0 and ' + meals);
         var status = p.status || o.status;
-        if (['paid', 'pending', 'cancelled'].indexOf(status) < 0) throw err('input', 'Bad status');
+        if (['paid', 'pending', 'unpaid', 'cancelled'].indexOf(status) < 0) throw err('input', 'Bad status');
         var oldAutoNote = noteFor(o.ref, o.door, o.name);
         var rawNote = p.note != null ? str(p.note, 60) : o.note;
         var note = (!rawNote || rawNote === oldAutoNote) ? noteFor(o.ref, door, name) : rawNote;
@@ -482,6 +488,7 @@ function pglCore(env) {
         };
         if (status === 'paid' && o.status !== 'paid') { patch.paidAt = env.now(); patch.paidBy = str(p.by, 30); }
         else if (status !== 'paid' && o.status === 'paid') { patch.paidAt = ''; patch.paidBy = ''; }
+        if (status === 'unpaid' && o.status !== 'unpaid') patch.saidPaidAt = '';
         env.store.updateOrder(o.ref, patch);
         for (var k in patch) o[k] = patch[k];
         log(o, 'edited', meals, 'admin', p.by, (tokenNo ? '#' + tokenNo + ' · ' : '') + door + ' · ' + name + ' · Rs ' + amount);
@@ -508,7 +515,7 @@ function pglCore(env) {
       if (!c) return { matched: false, reason: 'not a credit alert' };
       return env.withLock(function () {
         if (c.utr && env.store.listOrders().some(function (o) { return o.utr === c.utr; })) return { matched: false, reason: 'duplicate', utr: c.utr };
-        var pending = env.store.listOrders().filter(function (o) { return o.status === 'pending'; });
+        var pending = env.store.listOrders().filter(function (o) { return o.status === 'pending' || o.status === 'unpaid'; });
         var since = Date.parse(env.now()) - (S.matchMinutes || 30) * 60000;
         var same = function (o) { return paise(o.amount) === paise(c.amount); };
         var recent = function (o) { return Date.parse(o.createdAt) > since || Date.parse(o.payOpenedAt || 0) > since; };
@@ -540,7 +547,7 @@ function pglCore(env) {
       return env.withLock(function () {
         var o = env.store.getOrder(str(p.ref, 8).toUpperCase());
         if (!o || o.viewKey !== p.viewKey) throw err('notfound', 'Booking not found');
-        if (o.status !== 'pending') return { order: publicOrder(o) };
+        if (o.status !== 'pending' && o.status !== 'unpaid') return { order: publicOrder(o) };
         if (env.store.listOrders().some(function (x) { return x.utr === utr || (x.claimedUtr === utr && x.ref !== o.ref); })) throw err('input', 'This UPI reference is already used on another booking. Ask the payment desk.');
         var credit = env.store.listLog().filter(function (e) { return e.action === 'credit:unmatched' && e.utr === utr; })[0];
         if (credit && paise(credit.amount) >= paise(o.amount)) {
@@ -555,22 +562,26 @@ function pglCore(env) {
     saidPaid: function (p) {
       return env.withLock(function () {
         var o = env.store.getOrder(str(p.ref, 8).toUpperCase());
-        if (!o || o.viewKey !== p.viewKey || o.status !== 'pending') return {};
+        if (!o || o.viewKey !== p.viewKey || (o.status !== 'pending' && o.status !== 'unpaid')) return {};
         var now = env.now();
-        var shouldNotify = !o.saidPaidAt || (Date.parse(now) - Date.parse(o.saidPaidAt) > 60000);
-        env.store.updateOrder(o.ref, { saidPaidAt: now });
+        var wasUnpaid = o.status === 'unpaid';
+        var shouldNotify = wasUnpaid || !o.saidPaidAt || (Date.parse(now) - Date.parse(o.saidPaidAt) > 60000);
+        var patch = { saidPaidAt: now };
+        if (wasUnpaid) patch.status = 'pending';
+        env.store.updateOrder(o.ref, patch);
         o.saidPaidAt = now;
-        log(o, 'saidpaid', 0, 'web', o.name);
+        if (wasUnpaid) o.status = 'pending';
+        log(o, 'saidpaid', 0, 'web', o.name, wasUnpaid ? 'Moved back to waiting' : '');
         if (shouldNotify && env.queuePush) {
           env.queuePush({ payload: saidPaidPushPayload(o) });
         }
-        return {};
+        return { status: o.status, saidPaidAt: now };
       });
     },
     touchPay: function (p) {
       return env.withLock(function () {
         var o = env.store.getOrder(str(p.ref, 8).toUpperCase());
-        if (!o || o.viewKey !== p.viewKey || o.status !== 'pending') return {};
+        if (!o || o.viewKey !== p.viewKey || (o.status !== 'pending' && o.status !== 'unpaid')) return {};
         env.store.updateOrder(o.ref, { payOpenedAt: env.now() });
         return {};
       });
@@ -593,9 +604,16 @@ function pglCore(env) {
         var cr = p.kind === 'couponremind';
         var field = remind ? 'remindedAt' : cr ? 'couponRemindedAt' : p.kind === 'thanks' ? 'thanksSentAt' : 'waSentAt', patch = {};
         patch[field] = at;
+        var autoUnpaid = remind && o.status === 'pending';
+        if (autoUnpaid) {
+          patch.status = 'unpaid';
+          patch.saidPaidAt = '';
+        }
         env.store.updateOrder(o.ref, patch);
+        for (var k in patch) o[k] = patch[k];
         log(o, remind ? 'whatsapp:remind' : cr ? 'whatsapp:couponremind' : p.kind === 'thanks' ? 'whatsapp:thanks' : 'whatsapp', 0, 'desk', p.by, 'to ' + (o.phone || ''));
-        return { at: at };
+        if (autoUnpaid) log(o, 'status:unpaid', 0, 'desk', p.by, 'Payment not received');
+        return { at: at, status: o.status, saidPaidAt: o.saidPaidAt || '' };
       });
     },
     markWhatsApp: function (p) {

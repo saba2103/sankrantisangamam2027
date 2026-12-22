@@ -140,8 +140,9 @@ function helpBox(o) {
 }
 
 // Feast booking: "Awaiting payment verification" card. Contribution: "Thank you" card.
+let autoPayOpened = false;
 async function success(o) {
-  const feast = o.meals > 0, pending = o.status === 'pending';
+  const feast = o.meals > 0, pending = o.status === 'pending' || o.status === 'unpaid';
   let card = '';
   try { card = await art(feast ? 'awaiting-payment' : 'thank-you'); } catch (e) { }
   head(false);
@@ -165,10 +166,16 @@ async function success(o) {
   if (pending) {
     whatsappBox($('#ok-ph'), o);
     const pb = $('#ok-pay');
-    if (pb && window.Booking) pb.onclick = () => Booking.openPaySheet(o, viewKey, {
-      opener: pb,
-      onDone: o._preview ? () => { $('#bk-sh-close') && $('#bk-sh-close').click(); toast("Thanks! We've noted your payment. (preview)"); } : undefined
-    });
+    if (pb && window.Booking) {
+      pb.onclick = () => Booking.openPaySheet(o, viewKey, {
+        opener: pb,
+        onDone: o._preview ? () => { $('#bk-sh-close') && $('#bk-sh-close').click(); toast("Thanks! We've noted your payment. (preview)"); } : undefined
+      });
+      if (q.get('pay') === '1' && !autoPayOpened) {
+        autoPayOpened = true;
+        pb.click();
+      }
+    }
   }
   const stage = $('#ok .ss-coupon-stage');
   if (stage && window.SSCoupon) {
@@ -194,17 +201,17 @@ async function load() {
     if (r.upiId) C.upiId = r.upiId;
     if (r.templates && window.PGLMessages) PGLMessages.setOverrides(r.templates);
     const o = r.order;
-    if (o.status === 'paid' && remember) {
+    if ((o.status === 'paid' || o.status === 'unpaid') && remember) {
       try { remember({ ref: o.ref, viewKey, door: o.door, amount: o.amount, at: o.createdAt }); } catch (e) { }
     }
     $('#ref').textContent = `Booking ${o.ref} · Flat ${o.door}`;
     const what = [o.meals ? `${o.meals} feast plate${o.meals > 1 ? 's' : ''}${mix(o)}` : '', o.contribution ? `${rupees(o.contribution)} contribution` : ''].filter(Boolean).join(' + ');
     const facts = `<dl class="kv"><dt>Name</dt><dd>${esc(o.name)}</dd><dt>Booking</dt><dd>${esc(what)}</dd><dt>Amount</dt><dd>${rupees(o.amount)}</dd><dt>Payment note</dt><dd>${esc(o.note)}</dd><dt>Booked</dt><dd>${dateTime(o.createdAt)}</dd>${o.paidAt ? `<dt>Confirmed</dt><dd>${dateTime(o.paidAt)}</dd>` : ''}</dl>`;
     clearTimeout(timer);
-    if (o.status === 'pending' && $('#ok')) {
+    if ((o.status === 'pending' || o.status === 'unpaid') && $('#ok')) {
       // already showing the success screen; don't wipe what they're typing
       timer = setTimeout(load, Date.now() - opened < 15 * 60000 ? 4000 : 60000);
-    } else if (o.status === 'pending') {
+    } else if (o.status === 'pending' || o.status === 'unpaid') {
       await success(o);
       timer = setTimeout(load, Date.now() - opened < 15 * 60000 ? 4000 : 60000);
     } else if (o.status === 'cancelled') {
