@@ -303,11 +303,27 @@ html.ann .ann-bar{display:flex;align-items:center;height:var(--ann);background:#
 .chc-cta{flex:none;font:700 12px/1 var(--sans);display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .chc.feast .chc-cta{color:#2b3f1d}
 .chc.contrib .chc-cta{color:#7a3a25}
+.chc.unpaid .chc-stub{background-color:#e5b45a;color:#3a2302;background-image:radial-gradient(rgba(74,44,0,.15) 1.1px,transparent 1.1px);background-size:12px 12px}
+.chc.unpaid .chc-stub::after{border-right-color:rgba(74,44,0,.3)}
+.chc.unpaid .chc-st-top{color:rgba(54,32,2,.82)}
+.chc.unpaid .chc-tok{font-size:17px;letter-spacing:.04em;color:#2b1901}
+.chc.unpaid .chc-heart{background:rgba(58,35,2,.14);color:#3f2402}
+.chc.unpaid .chc-flat{background:rgba(45,27,2,.84);color:#fff9ec}
+.chc.unpaid .chc-body{background:#fff9ea;border-color:#e2c379}
+.chc.unpaid .chc-r1{align-items:center;gap:6px}
+.chc-r1-l{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.chc.unpaid .chc-kind{color:#784704;font-size:8.8px;letter-spacing:.09em;white-space:nowrap}
+.chc-due-pill{flex:none;display:inline-flex;align-items:center;padding:2px 6.5px;border-radius:999px;background:#fae09c;border:1px solid #dfb65b;color:#6e3d00;font:700 9px/1.15 var(--sans);letter-spacing:.01em;white-space:nowrap}
+.chc.unpaid .chc-amt{color:#3a2202;flex:none}
+.chc.unpaid .chc-r3 b{color:#4a2c04}
+.chc-pay-btn{flex:none;display:inline-flex;align-items:center;gap:3px;padding:4.5px 10.5px;border-radius:999px;background:var(--terra);color:#fff;font:700 11.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;box-shadow:0 2px 7px rgba(164,94,64,.26)}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;pointer-events:none;background:#233a2d;color:#fff;padding:11px 18px;border-radius:12px;font:600 14.5px/1.3 var(--sans);box-shadow:0 10px 28px rgba(20,30,20,.22);transition:opacity .22s,transform .22s;z-index:95;width:max-content;max-width:min(90vw,380px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 <section class="hero" id="home" data-nav="home">
   <div class="hero-copy">
     <p class="lbl" id="hero-eyebrow">Sat 9 &amp; Sun 10 January</p>
-    <div class="my-bk-wrap" id="my-bookings" hidden aria-label="Your confirmed bookings"></div>
+    <div class="my-bk-wrap" id="my-bookings" hidden aria-label="Your bookings"></div>
     <h1 id="hero-title" class="logo"><img class="l1" src="assets/img/logo-l1.webp" width="1200" height="546" alt="Sankranti Sangamam" fetchpriority="high"><img class="l2" src="assets/img/logo-l2.webp" width="1200" height="546" alt="" fetchpriority="high"><span class="yr"> 2027</span><svg class="hero-kite" viewBox="1222 -6 282 246" aria-hidden="true"><path pathLength="1" d="M1308 86C1290 120 1262 150 1250 200S1238 232 1226 240" fill="none" stroke="#e2b35e" stroke-width="2" stroke-linecap="round" opacity=".9"/><g class="kite"><image href="assets/img/kite1-tail.webp" x="1380" y="100" width="120" height="135" filter="url(#flutter)"/><image href="assets/img/kite1-body.webp" x="1300" y="0" width="125" height="120"/></g></svg></h1>
     <p class="tagline" id="hero-tag">Celebrating the harvest, <em>together.</em></p>
     <div class="acts">
@@ -2033,54 +2049,73 @@ for (const sec of $$('.ev')) {
   }
 }
 
-/* ================= confirmed bookings on this device (DB-verified status === 'paid' only) ================= */
+/* ================= bookings on this device (DB-verified paid & desk-marked unpaid) ================= */
 {
   const P = window.P, box = document.getElementById('my-bookings'), heroEl = document.getElementById('home');
   if (P && box && P.mine && P.api) {
     const heartSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.6C11.5 19 9.5 16.6 6.8 14 4 11.3 2.5 9.1 2.8 6.6 3.1 4 5.4 2.5 7.7 2.9 9.8 3.3 11.2 5.2 12 7.5c.6-3.1 2.3-5.2 4.8-5.6 2.5-.4 4.7 1.3 4.5 4.1-.2 3-2.7 5.7-5.4 8.3-1.8 1.8-3.4 3.9-3.9 6.3Z"/></svg>';
+    const ordersByRef = new Map();
     let lastCheck = 0, lastSig = '';
 
     const expandCards = orders => {
       const cards = [];
+      ordersByRef.clear();
       for (const o of (orders || [])) {
-        if (o.status !== 'paid') continue;
+        if (o.status !== 'paid' && o.status !== 'unpaid') continue;
+        ordersByRef.set(o.ref, o);
+        const unpaid = o.status === 'unpaid';
         const baseHref = P.statusUrl(o.ref, o.viewKey);
         if (+o.meals > 0) {
           const feastAmt = Math.max(0, (+o.amount || 0) - (+o.contribution || 0));
-          const tok = o.tokenNo ? `#${P.esc(o.tokenNo)}` : P.esc(o.ref);
+          const tok = unpaid ? 'DUE' : (o.tokenNo ? `#${P.esc(o.tokenNo)}` : P.esc(o.ref));
           cards.push({
-            key: o.ref + ':feast',
-            href: baseHref,
-            label: `Feast coupon ${o.tokenNo ? '#' + o.tokenNo : o.ref}, Flat ${o.door}`,
-            html: `<article class="chc feast">
+            key: o.ref + ':feast:' + o.status,
+            payRef: unpaid ? o.ref : '',
+            href: unpaid ? (baseHref + '&pay=1') : baseHref,
+            label: unpaid
+              ? `Feast booking payment due (${P.rupees(feastAmt)}), Flat ${o.door} — tap to pay now`
+              : `Feast coupon ${o.tokenNo ? '#' + o.tokenNo : o.ref}, Flat ${o.door}`,
+            html: `<article class="chc feast${unpaid ? ' unpaid' : ''}">
               <div class="chc-stub">
-                <span class="chc-st-top">${o.tokenNo ? 'Token no.' : 'Coupon'}</span>
+                <span class="chc-st-top">${unpaid ? 'Feast' : (o.tokenNo ? 'Token no.' : 'Coupon')}</span>
                 <span class="chc-tok">${tok}</span>
                 <span class="chc-flat">${P.esc(o.door)}</span>
               </div>
               <div class="chc-body">
-                <div class="chc-r1"><span class="chc-kind">Sangamam feast</span><span class="chc-amt">${P.esc(P.rupees(feastAmt))}</span></div>
+                <div class="chc-r1">${unpaid
+                  ? `<span class="chc-r1-l"><span class="chc-kind">Sangamam feast</span><span class="chc-due-pill">Not paid</span></span>`
+                  : `<span class="chc-kind">Sangamam feast</span>`}<span class="chc-amt">${P.esc(P.rupees(feastAmt))}</span></div>
                 <div class="chc-name">${P.esc(o.name)}</div>
-                <div class="chc-r3"><span><b>${+o.meals} ${+o.meals === 1 ? 'guest' : 'guests'}</b> · Sat 9 Jan</span><span class="chc-cta">View coupon ›</span></div>
+                <div class="chc-r3"><span><b>${+o.meals} ${+o.meals === 1 ? 'guest' : 'guests'}</b> · Sat 9 Jan</span>${unpaid
+                  ? `<span class="chc-pay-btn">Pay now ›</span>`
+                  : `<span class="chc-cta">View coupon ›</span>`}</div>
               </div>
             </article>`
           });
         }
         if (+o.contribution > 0) {
+          const contribHref = +o.meals > 0 ? baseHref + '&card=thanks' : baseHref;
           cards.push({
-            key: o.ref + ':contrib',
-            href: +o.meals > 0 ? baseHref + '&card=thanks' : baseHref,
-            label: `Festival contribution ${P.rupees(o.contribution)}, Flat ${o.door}`,
-            html: `<article class="chc contrib">
+            key: o.ref + ':contrib:' + o.status,
+            payRef: unpaid ? o.ref : '',
+            href: unpaid ? (contribHref + '&pay=1') : contribHref,
+            label: unpaid
+              ? `Festival contribution payment due (${P.rupees(o.contribution)}), Flat ${o.door} — tap to pay now`
+              : `Festival contribution ${P.rupees(o.contribution)}, Flat ${o.door}`,
+            html: `<article class="chc contrib${unpaid ? ' unpaid' : ''}">
               <div class="chc-stub">
                 <span class="chc-st-top">Festival</span>
                 <span class="chc-heart">${heartSvg}</span>
                 <span class="chc-flat">${P.esc(o.door)}</span>
               </div>
               <div class="chc-body">
-                <div class="chc-r1"><span class="chc-kind">Contribution</span><span class="chc-amt">${P.esc(P.rupees(o.contribution))}</span></div>
+                <div class="chc-r1">${unpaid
+                  ? `<span class="chc-r1-l"><span class="chc-kind">Contribution</span><span class="chc-due-pill">Not paid</span></span>`
+                  : `<span class="chc-kind">Contribution</span>`}<span class="chc-amt">${P.esc(P.rupees(o.contribution))}</span></div>
                 <div class="chc-name">${P.esc(o.name)}</div>
-                <div class="chc-r3"><span><b>Festival fund</b></span><span class="chc-cta">View card ›</span></div>
+                <div class="chc-r3"><span><b>Festival fund</b></span>${unpaid
+                  ? `<span class="chc-pay-btn">Pay now ›</span>`
+                  : `<span class="chc-cta">View card ›</span>`}</div>
               </div>
             </article>`
           });
@@ -2090,7 +2125,7 @@ for (const sec of $$('.ev')) {
     };
 
     const renderCards = cards => {
-      const sig = JSON.stringify(cards.map(c => [c.key, c.href, c.label]));
+      const sig = JSON.stringify(cards.map(c => [c.key, c.href, c.label, c.html]));
       if (sig === lastSig) return;
       lastSig = sig;
       if (!cards.length) {
@@ -2102,8 +2137,8 @@ for (const sec of $$('.ev')) {
       const single = cards.length === 1;
       box.className = 'my-bk-wrap' + (single ? ' single' : '');
       box.innerHTML = `<div class="my-bk-track" id="my-bk-track">${cards.map(c =>
-        `<a class="my-bk-slide" href="${P.esc(c.href)}" aria-label="${P.esc(c.label)}">${c.html}</a>`
-      ).join('')}</div>` + (single ? '' : `<div class="my-bk-dots" role="tablist" aria-label="Confirmed bookings">${cards.map((_, i) =>
+        `<a class="my-bk-slide"${c.payRef ? ` data-pay-ref="${P.esc(c.payRef)}"` : ''} href="${P.esc(c.href)}" aria-label="${P.esc(c.label)}">${c.html}</a>`
+      ).join('')}</div>` + (single ? '' : `<div class="my-bk-dots" role="tablist" aria-label="Your bookings">${cards.map((_, i) =>
         `<button type="button" class="my-bk-dot${i === 0 ? ' on' : ''}" data-idx="${i}" aria-label="Booking ${i + 1} of ${cards.length}"></button>`
       ).join('')}</div>`);
       box.hidden = false;
@@ -2139,10 +2174,32 @@ for (const sec of $$('.ev')) {
       if (!saved.length) { renderCards([]); return; }
       try {
         const r = await P.api('myOrders', { items: saved });
+        if (r && r.upiId && window.PGL) window.PGL.upiId = r.upiId;
         if (r && Array.isArray(r.prune) && r.prune.length && P.forgetMine) P.forgetMine(r.prune);
         renderCards(expandCards(r && r.orders));
       } catch (e) { }
     };
+
+    box.addEventListener('click', e => {
+      const slide = e.target.closest('[data-pay-ref]');
+      if (!slide || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const o = ordersByRef.get(slide.dataset.payRef);
+      if (!o || !window.Booking || !window.Booking.openPaySheet) return;
+      e.preventDefault();
+      window.Booking.openPaySheet(o, o.viewKey, {
+        opener: slide,
+        onDone: async doneBtn => {
+          doneBtn.disabled = true;
+          doneBtn.setAttribute('aria-busy', 'true');
+          doneBtn.textContent = 'One moment…';
+          try { await P.api('saidPaid', { ref: o.ref, viewKey: o.viewKey }); } catch (_) {}
+          const closeBtn = document.getElementById('bk-sh-close');
+          if (closeBtn) closeBtn.click();
+          if (P.toast) P.toast("Thanks! We've noted your payment.");
+          refreshMine(true);
+        }
+      });
+    });
 
     refreshMine(true);
     addEventListener('pageshow', e => { if (e.persisted) refreshMine(true); });

@@ -57,6 +57,7 @@ input:focus{border-color:var(--terra);outline:none;box-shadow:0 0 0 3px #f4e4d9}
 .qrbox canvas{border-radius:14px;box-shadow:0 8px 30px rgba(48,67,51,.12)}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13.5px;font-weight:700}
 .pill.pending{background:var(--warnbg);color:var(--warn)}
+.pill.unpaid{background:#fde2c8;color:#8c380c}
 .pill.paid{background:var(--okbg);color:var(--ok)}
 .pill.cancelled{background:#eee;color:#666}
 .coupon-img{width:100%;max-width:420px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.15);display:block;margin:16px auto 0}

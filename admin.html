@@ -286,6 +286,8 @@ async function load(fromLogin, silent) {
           newlySaid.push(o);
         } else if (o.status === 'paid') {
           admKnownSaidPaid.add(o.ref);
+        } else if (!o.saidPaidAt) {
+          admKnownSaidPaid.delete(o.ref);
         }
       });
       if (newlySaid.length) {
@@ -322,27 +324,31 @@ const syncAdmOnWake = () => { if (canAutoSyncAdmin() && Date.now() - admLastFetc
 document.addEventListener('visibilitychange', syncAdmOnWake);
 window.addEventListener('focus', syncAdmOnWake);
 
+const stLabel = o => o.status === 'pending' ? 'Waiting' : o.status === 'unpaid' ? 'Not paid' : o.status === 'paid' ? 'Paid' : 'Cancelled';
+
 function render() {
   const mine = orders.filter(inSec);
-  const paid = mine.filter(o => o.status === 'paid'), pend = mine.filter(o => o.status === 'pending');
+  const paid = mine.filter(o => o.status === 'paid'), pend = mine.filter(o => o.status === 'pending'), unpaid = mine.filter(o => o.status === 'unpaid');
   const sum = (a, f) => a.reduce((s, o) => s + f(o), 0);
   $$('#sections [data-sec]').forEach(b => b.setAttribute('aria-selected', b.dataset.sec === section));
   const unsent = paid.filter(o => !sentAt(o)).length;
   $('#stats').innerHTML = (section === 'coupons' ? [
     [rupees(sum(paid, secAmt)), `received · ${paid.length} booking${paid.length === 1 ? '' : 's'}`],
     [rupees(sum(pend, secAmt)), `waiting · ${pend.length} booking${pend.length === 1 ? '' : 's'}`],
+    [rupees(sum(unpaid, secAmt)), `not paid · ${unpaid.length} booking${unpaid.length === 1 ? '' : 's'}`],
     [sum(paid, o => o.meals), 'meals paid'],
     [sum(paid, o => o.used), 'meals served'],
     [unsent, 'coupons not sent yet']
   ] : [
     [rupees(sum(paid, secAmt)), `received · ${paid.length} contributor${paid.length === 1 ? '' : 's'}`],
     [rupees(sum(pend, secAmt)), `waiting · ${pend.length} contributor${pend.length === 1 ? '' : 's'}`],
+    [rupees(sum(unpaid, secAmt)), `not paid · ${unpaid.length} contributor${unpaid.length === 1 ? '' : 's'}`],
     [paid.filter(o => !o.meals).length, 'contribution only'],
     [paid.filter(o => o.meals).length, 'with a coupon booking'],
     [unsent, 'thank-yous not sent yet']
   ]).map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  const counts = { pending: pend.length, paid: paid.length, all: mine.length };
-  $('#tabs').innerHTML = [['pending', 'Waiting'], ['paid', 'Paid'], ['all', 'All']].map(([t, l]) => `<button class="chip" data-tab="${t}" aria-pressed="${tab === t}">${l} (${counts[t]})</button>`).join('');
+  const counts = { pending: pend.length, unpaid: unpaid.length, paid: paid.length, all: mine.length };
+  $('#tabs').innerHTML = [['pending', 'Waiting'], ['unpaid', 'Not paid'], ['paid', 'Paid'], ['all', 'All']].map(([t, l]) => `<button class="chip" data-tab="${t}" aria-pressed="${tab === t}">${l} (${counts[t]})</button>`).join('');
   const s = $('#search').value.trim().toUpperCase().replace(/[\s#-]/g, '');
   const match = o => !s || [o.tokenNo || '', o.ref, String(o.door).replace('-', ''), String(o.name).toUpperCase(), String(o.amount), o.claimedUtr || ''].some(v => String(v).toUpperCase().includes(s));
   const list = mine.filter(o => (tab === 'all' || o.status === tab) && match(o));
@@ -352,29 +358,30 @@ function render() {
   $('#hint').textContent = view === 'review' ? (section === 'coupons' ? 'Match each credit in the bank app by its bank amount and name, then Mark paid. The coupon opens to send on WhatsApp.' : 'Match each credit in the bank app by its bank amount and name, then Mark paid. The thank-you creative opens to send on WhatsApp.') + ' A booking paid together appears in both tabs: marking it paid in one marks both.' : view === 'table' ? 'Every booking, newest first. Export CSV opens in Excel or Google Sheets.' : 'Everything that happened: bookings, payments marked, meals served at the entry.';
   const manageBtns = o => `<button class="btn line small" data-act="edit" data-ref="${o.ref}">Edit</button><button class="btn danger small" data-act="delete" data-ref="${o.ref}">Delete</button>`;
   if (view === 'table') {
-    const st = o => o.status === 'pending' ? 'Waiting' : o.status === 'paid' ? 'Paid' : 'Cancelled';
     const actCol = ['Actions', o => `<span style="display:inline-flex;gap:6px">${manageBtns(o)}</span>`, 0, 1];
     const cols = section === 'coupons'
-      ? [['Coupon #', o => o.tokenNo ? '#' + o.tokenNo : ''], ['Ref', o => o.ref], ['Flat', o => o.door], ['Name', o => o.name], ['Phone', o => o.phone], ['Meals', o => o.meals, 1], ['Ages 11–18', o => o.teens || '', 1], ['Kids free', o => o.kids || '', 1], ['Served', o => o.status === 'paid' ? o.used : '', 1], ['Coupon amount', o => rupees(secAmt(o)), 1], ['Also contributed', o => o.contribution ? rupees(o.contribution) : '', 1], ['Bank amount', o => rupees(o.amount), 1], ['Status', o => `<span class="pill ${o.status}">${st(o)}</span>`, 0, 1], ['Booked', o => dateTime(o.createdAt)], ['Paid at', o => dateTime(o.paidAt)], ['Paid by', o => o.paidBy], ['Coupon sent', o => dateTime(o.waSentAt)], ['Note', o => o.note], actCol]
-      : [['Ref', o => o.ref], ['Flat', o => o.door], ['Name', o => o.name], ['Phone', o => o.phone], ['Contribution', o => rupees(o.contribution), 1], ['With meals', o => o.meals || '', 1], ['Bank amount', o => rupees(o.amount), 1], ['Status', o => `<span class="pill ${o.status}">${st(o)}</span>`, 0, 1], ['Booked', o => dateTime(o.createdAt)], ['Paid at', o => dateTime(o.paidAt)], ['Paid by', o => o.paidBy], ['Thanks sent', o => dateTime(o.thanksSentAt)], ['Note', o => o.note], actCol];
+      ? [['Coupon #', o => o.tokenNo ? '#' + o.tokenNo : ''], ['Ref', o => o.ref], ['Flat', o => o.door], ['Name', o => o.name], ['Phone', o => o.phone], ['Meals', o => o.meals, 1], ['Ages 11–18', o => o.teens || '', 1], ['Kids free', o => o.kids || '', 1], ['Served', o => o.status === 'paid' ? o.used : '', 1], ['Coupon amount', o => rupees(secAmt(o)), 1], ['Also contributed', o => o.contribution ? rupees(o.contribution) : '', 1], ['Bank amount', o => rupees(o.amount), 1], ['Status', o => `<span class="pill ${o.status}">${stLabel(o)}</span>`, 0, 1], ['Booked', o => dateTime(o.createdAt)], ['Paid at', o => dateTime(o.paidAt)], ['Paid by', o => o.paidBy], ['Coupon sent', o => dateTime(o.waSentAt)], ['Note', o => o.note], actCol]
+      : [['Ref', o => o.ref], ['Flat', o => o.door], ['Name', o => o.name], ['Phone', o => o.phone], ['Contribution', o => rupees(o.contribution), 1], ['With meals', o => o.meals || '', 1], ['Bank amount', o => rupees(o.amount), 1], ['Status', o => `<span class="pill ${o.status}">${stLabel(o)}</span>`, 0, 1], ['Booked', o => dateTime(o.createdAt)], ['Paid at', o => dateTime(o.paidAt)], ['Paid by', o => o.paidBy], ['Thanks sent', o => dateTime(o.thanksSentAt)], ['Note', o => o.note], actCol];
     $('#list').innerHTML = list.length ? `<div class="scroll"><table class="stack"><thead><tr>${cols.map(([h, , n]) => `<th class="${n ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${list.map(o => `<tr>${cols.map(([h, f, n, raw]) => { const v = f(o); return `<td data-l="${h}" class="${n ? 'num' : ''}">${raw ? v : esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : `<p class="muted" style="padding:20px 0">Nothing here.</p>`;
     return;
   }
   if (view === 'log') {
-    const what = l => ({ created: 'Booked', edited: 'Edited details', nexttoken: 'Set next coupon #', templates: 'Updated message templates', 'status:paid': 'Marked paid', 'status:pending': 'Moved back to waiting', 'status:cancelled': 'Cancelled', served: `Served ${l.count} meal${+l.count === 1 ? '' : 's'}`, 'credit:unmatched': '⚠ Payment not matched', whatsapp: 'Coupon sent on WhatsApp', 'whatsapp:thanks': 'Thank-you sent on WhatsApp', 'whatsapp:remind': 'Payment reminder sent', 'whatsapp:couponremind': 'Reminder coupon sent', saidpaid: 'Resident said paid', phone: 'Changed WhatsApp number', 'utr:claimed': 'Resident gave UPI ref' }[l.action] || l.action) + (l.action === 'status:paid' && l.by === 'auto' ? ' (auto)' : '');
+    const what = l => ({ created: 'Booked', edited: 'Edited details', nexttoken: 'Set next coupon #', templates: 'Updated message templates', 'status:paid': 'Marked paid', 'status:unpaid': 'Marked not paid', 'status:pending': 'Moved back to waiting', 'status:cancelled': 'Cancelled', served: `Served ${l.count} meal${+l.count === 1 ? '' : 's'}`, 'credit:unmatched': '⚠ Payment not matched', whatsapp: 'Coupon sent on WhatsApp', 'whatsapp:thanks': 'Thank-you sent on WhatsApp', 'whatsapp:remind': 'Payment reminder sent', 'whatsapp:couponremind': 'Reminder coupon sent', saidpaid: 'Resident said paid', phone: 'Changed WhatsApp number', 'utr:claimed': 'Resident gave UPI ref' }[l.action] || l.action) + (l.action === 'status:paid' && l.by === 'auto' ? ' (auto)' : '');
     const rows = log.filter(l => !s || [l.ref, String(l.door).replace('-', ''), String(l.by).toUpperCase(), String(l.detail || '').toUpperCase()].some(v => v.includes(s)));
     $('#list').innerHTML = rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>What</th><th>Flat</th><th>Ref</th><th>How</th><th>By</th><th>Details</th></tr></thead><tbody>${rows.map(l => `<tr><td data-l="Time">${esc(dateTime(l.time))}</td><td data-l="What"><b>${esc(what(l))}</b></td><td data-l="Flat">${esc(l.door)}</td><td data-l="Ref">${esc(l.ref)}</td><td data-l="How">${esc(l.method === 'qr' ? 'QR scan' : l.method === 'manual' ? 'Flat search' : l.method === 'sms' ? 'Bank SMS' : l.method)}</td><td data-l="By">${esc(l.by)}</td><td data-l="Details" style="max-width:340px;font-size:13px">${esc(l.detail || '')}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted" style="padding:20px 0">No activity yet.</p>`;
     return;
   }
+  const isUnpaidOrWait = o => o.status === 'pending' || o.status === 'unpaid';
   $('#list').innerHTML = list.length ? list.map(o => `
     <div class="order">
       <div>
-        <div class="who">${section === 'coupons' && o.tokenNo ? `<span class="tok-pill">#${esc(o.tokenNo)}</span> ` : ''}${esc(o.door)} · ${esc(o.name)} <span class="pill ${o.status}">${o.status === 'pending' ? 'Waiting' : o.status === 'paid' ? 'Paid' : 'Cancelled'}</span></div>
-        <div class="meta">${section === 'coupons' ? `${o.meals} meal${o.meals > 1 ? 's' : ''}${mix(o)}${o.status === 'paid' ? ` (${o.used} served)` : ''}` : 'Contribution'}${together(o) ? ` · <b class="together">${together(o)}</b>` : ''} · booked ${dateTime(o.createdAt)}${o.paidAt ? ` · paid ${dateTime(o.paidAt)}${o.paidBy ? ' by ' + esc(o.paidBy) : ''}` : ''}${o.phone ? ` · ${esc(o.phone)}` : ''}${o.claimedUtr && o.status === 'pending' ? ` · <b>UPI ref given: ${esc(o.claimedUtr)}</b>` : ''}${o.status === 'pending' ? (o.saidPaidAt ? ` · <b>says paid ${dateTime(o.saidPaidAt)}</b>` : ' · has not said paid') + (o.remindedAt ? ` · reminded ${dateTime(o.remindedAt)}` : '') : ''}</div>
+        <div class="who">${section === 'coupons' && o.tokenNo ? `<span class="tok-pill">#${esc(o.tokenNo)}</span> ` : ''}${esc(o.door)} · ${esc(o.name)} <span class="pill ${o.status}">${stLabel(o)}</span></div>
+        <div class="meta">${section === 'coupons' ? `${o.meals} meal${o.meals > 1 ? 's' : ''}${mix(o)}${o.status === 'paid' ? ` (${o.used} served)` : ''}` : 'Contribution'}${together(o) ? ` · <b class="together">${together(o)}</b>` : ''} · booked ${dateTime(o.createdAt)}${o.paidAt ? ` · paid ${dateTime(o.paidAt)}${o.paidBy ? ' by ' + esc(o.paidBy) : ''}` : ''}${o.phone ? ` · ${esc(o.phone)}` : ''}${o.claimedUtr && isUnpaidOrWait(o) ? ` · <b>UPI ref given: ${esc(o.claimedUtr)}</b>` : ''}${isUnpaidOrWait(o) ? (o.saidPaidAt ? ` · <b>says paid ${dateTime(o.saidPaidAt)}</b>` : ' · has not said paid') + (o.remindedAt ? ` · reminded ${dateTime(o.remindedAt)}` : '') : ''}</div>
         <p class="note">${esc(o.note)}</p>
       </div>
       <div class="amt">${rupees(secAmt(o))}${together(o) ? `<div class="muted" style="font-size:12px;font-weight:400">of ${rupees(o.amount)}</div>` : ''}</div>
-      <div class="acts">${o.status === 'pending' ? `<button class="btn ok small" data-act="paid" data-ref="${o.ref}">Mark paid</button>${waNum(o) ? `<button class="btn line small" data-act="remind" data-ref="${o.ref}">${o.remindedAt ? 'Not received · again' : 'Not received'}</button>` : ''}<button class="btn line small" data-act="cancelled" data-ref="${o.ref}">Cancel</button>`
+      <div class="acts">${o.status === 'pending' ? `<button class="btn ok small" data-act="paid" data-ref="${o.ref}">Mark paid</button>${waNum(o) ? `<button class="btn line small" data-act="remind" data-ref="${o.ref}">${o.remindedAt ? 'Not received · again' : 'Not received'}</button>` : ''}<button class="btn line small" data-act="unpaid" data-ref="${o.ref}">Not paid</button><button class="btn line small" data-act="cancelled" data-ref="${o.ref}">Cancel</button>`
+        : o.status === 'unpaid' ? `<button class="btn ok small" data-act="paid" data-ref="${o.ref}">Mark paid</button>${waNum(o) ? `<button class="btn line small" data-act="remind" data-ref="${o.ref}">${o.remindedAt ? 'Not received · again' : 'Not received'}</button>` : ''}<button class="btn line small" data-act="pending" data-ref="${o.ref}">Move to waiting</button><button class="btn line small" data-act="cancelled" data-ref="${o.ref}">Cancel</button>`
         : o.status === 'paid' ? `<button class="btn ${sentAt(o) ? 'line' : 'primary'} small" data-act="send" data-ref="${o.ref}">${sentAt(o) ? 'Sent ✓ · resend' : section === 'coupons' ? 'Send coupon' : 'Send thanks'}</button>${section === 'coupons' && o.meals && o.token ? `<button class="btn line small" data-act="remindcoupon" data-ref="${o.ref}">${o.couponRemindedAt ? 'Reminder sent ✓ · again' : 'Reminder coupon'}</button>` : ''}${o.used ? '' : `<button class="btn line small" data-act="pending" data-ref="${o.ref}">Undo paid</button>`}`
         : `<button class="btn line small" data-act="pending" data-ref="${o.ref}">Restore</button>`}${manageBtns(o)}</div>
     </div>`).join('') : `<p class="muted" style="padding:20px 0">Nothing here.</p>`;
@@ -498,6 +505,7 @@ function openEdit(o) {
         <div class="ed-f"><label for="ed-door">Flat number</label><input id="ed-door" type="text" autocapitalize="characters" value="${esc(o.door)}"></div>
         <div class="ed-f"><label for="ed-status">Status</label><select id="ed-status">
           <option value="pending"${o.status === 'pending' ? ' selected' : ''}>Waiting</option>
+          <option value="unpaid"${o.status === 'unpaid' ? ' selected' : ''}>Not paid</option>
           <option value="paid"${o.status === 'paid' ? ' selected' : ''}>Paid</option>
           <option value="cancelled"${o.status === 'cancelled' ? ' selected' : ''}>Cancelled</option>
         </select></div>
@@ -561,7 +569,7 @@ function openEdit(o) {
 
 function openDelete(o) {
   dlgFoot(false);
-  const st = o.status === 'pending' ? 'Waiting' : o.status === 'paid' ? 'Paid' : 'Cancelled';
+  const st = stLabel(o);
   $('#dlg-body').innerHTML = `<h3>Delete ${esc(o.door)} · ${esc(o.name)}?</h3>
     <p class="muted" style="margin-top:6px">${o.tokenNo ? `Coupon <b>#${esc(o.tokenNo)}</b> · ` : ''}Ref <b>${esc(o.ref)}</b> · ${o.meals ? `${o.meals} meal${o.meals > 1 ? 's' : ''}` : 'Contribution'}${o.meals && o.contribution ? ` + ${rupees(o.contribution)} contribution` : ''} · <b>${rupees(o.amount)}</b> · ${st}</p>
     <p style="margin:12px 0 0;font-size:14.5px;line-height:1.45;color:#872920;background:#fdf2f0;border:1px solid #ecc6c2;border-radius:12px;padding:10px 12px">This permanently deletes this booking and its activity log. It cannot be undone.</p>
@@ -592,13 +600,18 @@ $('#list').onclick = async e => {
   if (act === 'send') return send(o);
   if (act === 'remindcoupon') return showCoupon(o, true);
   if (act === 'remind') return showPayRemind(o);
-  const ask = { paid: `Mark ${o.door} ${o.name} as PAID?\nLook for ${rupees(o.amount)} in the bank app${o.meals && o.contribution ? ` (${rupees(o.amount - o.contribution)} coupon + ${rupees(o.contribution)} contribution, paid together)` : ''}.`, cancelled: `Cancel booking ${o.ref} for ${o.door}?`, pending: `Move ${o.ref} back to waiting?` }[act];
+  const ask = {
+    paid: `Mark ${o.door} ${o.name} as PAID?\nLook for ${rupees(o.amount)} in the bank app${o.meals && o.contribution ? ` (${rupees(o.amount - o.contribution)} coupon + ${rupees(o.contribution)} contribution, paid together)` : ''}.`,
+    unpaid: `Mark ${o.door} · ${o.name} as NOT PAID?\nMoves it to Not paid and shows a Pay now reminder on their homepage.`,
+    cancelled: `Cancel booking ${o.ref} for ${o.door}?`,
+    pending: `Move ${o.ref} back to waiting?`
+  }[act];
   if (!confirm(ask)) return;
   b.disabled = true;
   try {
     const r = await api('adminSetStatus', { key, ref: o.ref, status: act, by });
     Object.assign(o, r.order); setNextNo(r); render();
-    toast(act === 'paid' ? `${o.door} marked paid${o.tokenNo ? ' · Coupon #' + o.tokenNo : ''}` : 'Updated');
+    toast(act === 'paid' ? `${o.door} marked paid${o.tokenNo ? ' · Coupon #' + o.tokenNo : ''}` : act === 'unpaid' ? `${o.door} marked not paid` : 'Updated');
     if (act === 'paid') send(o);
   } catch (x) { toast(x.message, 'bad'); b.disabled = false; }
 };
@@ -750,7 +763,14 @@ async function showPayRemind(o) {
     <p class="muted" style="margin-top:10px;font-size:14px">${how}</p>
     <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="r-wa" target="_blank" rel="noopener" href="${esc(wa)}">${autoCopied && !canShare ? '' : '1 · '}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
     <div class="row" style="margin-top:8px;justify-content:center"><button class="btn line small" id="r-dl">Download</button><button class="btn line small" id="r-copy">Copy message</button></div>`;
-  const sent = () => api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'remind' }).then(r => { o.remindedAt = r.at; render(); }).catch(() => {});
+  const sent = () => api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'remind' }).then(r => {
+    o.remindedAt = r.at;
+    if (r.status) {
+      o.status = r.status;
+      o.saidPaidAt = r.saidPaidAt || '';
+    }
+    render();
+  }).catch(() => {});
   if ($('#r-wa')) $('#r-wa').addEventListener('click', sent);
   $('#r-dl').onclick = () => download(blob, file.name);
   if ($('#r-dl2')) $('#r-dl2').onclick = () => { download(blob, file.name); sent(); };
