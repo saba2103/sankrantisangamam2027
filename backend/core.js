@@ -1135,6 +1135,28 @@ function pglCore(env) {
         return { at: at, status: o.status, saidPaidAt: o.saidPaidAt || '' };
       });
     },
+    adminMarkAllThanksSent: function (p) {
+      requireKey(p.key, 'admin');
+      var until = p && p.until ? String(p.until) : '';
+      return env.withLock(function () {
+        var now = env.now(), count = 0;
+        var all = env.store.listOrders();
+        for (var i = 0; i < all.length; i++) {
+          var o = all[i];
+          if (o.status !== 'paid' || !(+o.contribution > 0) || o.thanksSentAt) continue;
+          var ts = o.paidAt || o.createdAt || '';
+          if (until && ts && ts > until) continue;
+          var markAt = o.paidAt || now;
+          env.store.updateOrder(o.ref, { thanksSentAt: markAt });
+          o.thanksSentAt = markAt;
+          count++;
+        }
+        if (count > 0) {
+          log({ ref: '', door: '' }, 'whatsapp:thanks', count, 'desk', p.by, 'Marked ' + count + ' paid contribution' + (count === 1 ? '' : 's') + ' as thank-you sent');
+        }
+        return { count: count, at: now };
+      });
+    },
     markWhatsApp: function (p) {
       if (!p.internal) throw err('input', 'Unknown action');
       return env.withLock(function () {
