@@ -1918,9 +1918,17 @@ main{max-width:1040px;padding:18px 16px 72px}
     unlockAudio();
     syncPushStatus({ allowAuto: true, fromGesture: true });
     $('#alerts-ov').classList.remove('hidden');
+    pushSheetHistory('alerts');
   });
-  const closeAlerts = () => $('#alerts-ov').classList.add('hidden');
-  $('#al-x').addEventListener('click', closeAlerts);
+  const closeAlerts = opts => {
+    const ov = $('#alerts-ov');
+    if (ov && !ov.classList.contains('hidden')) {
+      ov.classList.add('hidden');
+      popSheetHistoryIfNeeded(!!(opts && opts.fromPopState === true));
+      setTimeout(flushPendingReload, 80);
+    }
+  };
+  $('#al-x').addEventListener('click', () => closeAlerts());
   $('#alerts-ov').addEventListener('click', e => { if (e.target === $('#alerts-ov')) closeAlerts(); });
 
   $('#al-snd-btn').addEventListener('click', () => {
@@ -2597,28 +2605,84 @@ main{max-width:1040px;padding:18px 16px 72px}
       </section>`;
   }
 
-  function openBookingSheet(ref, kind) {
+  // Push a history entry when a bottom sheet opens so pressing Android hardware/gesture Back
+  // in the installed PWA closes the bottom sheet instead of exiting the app.
+  var sheetHistoryPushed = false;
+  var sheetHistoryRewinding = 0;
+  if (history.state && history.state.pglSheet) {
+    history.replaceState(null, '', location.pathname + location.search + location.hash);
+  }
+
+  function pushSheetHistory(kind, extra) {
+    const st = Object.assign({ pglSheet: kind }, extra || {});
+    const url = location.pathname + location.search + location.hash;
+    if (sheetHistoryPushed && history.state && history.state.pglSheet) {
+      history.replaceState(st, '', url);
+    } else {
+      history.pushState(st, '', url);
+      sheetHistoryPushed = true;
+    }
+  }
+
+  function popSheetHistoryIfNeeded(fromPopState) {
+    if (fromPopState) {
+      sheetHistoryPushed = false;
+      return;
+    }
+    if (sheetHistoryPushed) {
+      sheetHistoryPushed = false;
+      if (history.state && history.state.pglSheet) {
+        sheetHistoryRewinding++;
+        history.back();
+      }
+    }
+  }
+
+  function openBookingSheet(ref, kind, opts) {
     const o = orders.find(x => x.ref === ref);
     if (!o) return;
+    const fromPop = !!(opts && opts.fromPopState === true);
     openBookingRef = ref;
     openBookingKind = kind || (+o.meals > 0 ? 'feast' : 'contribution');
     renderBookingSheet();
     $('#bk-ov').classList.remove('hidden');
     $('#bk-body').scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    if (fromPop) sheetHistoryPushed = true;
+    else pushSheetHistory('booking', { ref, kind: openBookingKind });
   }
 
-  function closeBookingSheet() {
+  function closeBookingSheet(opts) {
+    const fromPop = !!(opts && opts.fromPopState === true);
     openBookingRef = '';
     const ov = $('#bk-ov');
     if (ov && !ov.classList.contains('hidden')) {
       ov.classList.add('hidden');
       document.body.style.overflow = '';
+      popSheetHistoryIfNeeded(fromPop);
       setTimeout(flushPendingReload, 80);
     }
   }
 
-  $('#bk-x').addEventListener('click', closeBookingSheet);
+  window.addEventListener('popstate', e => {
+    if (sheetHistoryRewinding > 0) {
+      sheetHistoryRewinding--;
+      return;
+    }
+    if (!$('#bk-ov').classList.contains('hidden')) {
+      closeBookingSheet({ fromPopState: true });
+      return;
+    }
+    if (!$('#alerts-ov').classList.contains('hidden')) {
+      closeAlerts({ fromPopState: true });
+      return;
+    }
+    if (e.state && e.state.pglSheet === 'booking' && e.state.ref && unlocked) {
+      openBookingSheet(e.state.ref, e.state.kind, { fromPopState: true });
+    }
+  });
+
+  $('#bk-x').addEventListener('click', () => closeBookingSheet());
   $('#bk-ov').addEventListener('click', e => {
     if (e.target === $('#bk-ov')) closeBookingSheet();
   });
