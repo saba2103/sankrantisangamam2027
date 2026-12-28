@@ -92,7 +92,10 @@ main{max-width:1040px;padding:18px 16px 72px}
 .cards-grid{display:grid;gap:12px;margin-top:12px}
 @media(min-width:820px){.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
 
-.hc{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:15px;overflow:hidden;box-shadow:0 4px 16px rgba(38,45,38,.06)}
+.hc{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:15px;overflow:hidden;box-shadow:0 4px 16px rgba(38,45,38,.06);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .14s ease,box-shadow .14s ease}
+.hc:hover{box-shadow:0 7px 20px rgba(38,45,38,.11)}
+.hc:active{transform:scale(.99)}
+.hc:focus-visible{outline:2.5px solid var(--olive);outline-offset:2px}
 @media(min-width:420px){.hc{grid-template-columns:106px minmax(0,1fr)}}
 /* Perforation notches on the top & bottom of the stub seam */
 .hc::before,.hc::after{content:"";position:absolute;left:96px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);z-index:3;pointer-events:none}
@@ -362,6 +365,69 @@ main{max-width:1040px;padding:18px 16px 72px}
 .al-dl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid #e2d9c5;color:var(--olive);font:600 13px/1.3 var(--sans);text-decoration:none}
 .al-dl:hover{background:#ece4d3}
 .al-dl svg{width:16px;height:16px;flex:none}
+
+/* ---------- Booking / Coupon Detail Bottom Sheet ---------- */
+#bk-ov{z-index:95}
+.bk-sheet{width:100%;max-width:520px;max-height:min(88dvh,780px);background:#fdf8ec;border-top:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -16px 44px rgba(20,30,20,.24);display:flex;flex-direction:column;overflow:hidden;animation:a2hsUp .24s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){#bk-ov{align-items:center;padding:20px}.bk-sheet{border-radius:22px;border:1px solid var(--line);max-height:min(86dvh,760px)}}
+.bk-head{padding:12px 16px 13px;background:#fdf8ec;border-bottom:1px solid var(--line);flex:none;touch-action:none}
+.bk-sheet.feast .bk-head{background:linear-gradient(180deg,#f3f6ee,#fdf8ec);border-top:4px solid var(--feast-bg)}
+.bk-sheet.contrib .bk-head{background:linear-gradient(180deg,#fbf1e9,#fdf8ec);border-top:4px solid var(--contrib-bg)}
+.bk-hd-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bk-hd-main{min-width:0;flex:1}
+.bk-eyebrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.bk-kind-lbl{font:800 10.5px/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--feast-bg)}
+.bk-sheet.contrib .bk-kind-lbl{color:var(--contrib-bg)}
+.bk-combo-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:#efe8d8;color:#5a4d38;font:700 10.5px/1.25 var(--sans)}
+.bk-title{margin:0;font:600 21px/1.18 var(--serif);color:#1d241e;word-break:break-word}
+.bk-sub{margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.bk-mono-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #dfd7c5;font:700 12px/1.25 "Space Mono",ui-monospace,monospace;color:var(--olive)}
+.bk-mono-chip.tok{background:var(--feast-bg);border-color:var(--feast-bg);color:#f3c86f}
+
+.bk-scroll{padding:14px 16px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;gap:12px}
+@media(min-width:640px){.bk-head{padding:14px 20px}.bk-scroll{padding:16px 20px 22px}}
+
+.bk-hero{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bk-sheet.feast .bk-hero{background:var(--feast-paper);border-color:var(--feast-line)}
+.bk-sheet.contrib .bk-hero{background:var(--contrib-paper);border-color:var(--contrib-line)}
+.bk-hero-l{min-width:0}
+.bk-hero-lbl{font:700 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bk-hero-amt{margin-top:3px;font:600 28px/1.05 var(--serif);color:var(--feast-ink);font-variant-numeric:tabular-nums}
+.bk-sheet.contrib .bk-hero-amt{color:var(--contrib-ink)}
+.bk-hero-note{margin-top:3px;font-size:12px;color:var(--muted);line-height:1.3}
+
+.bk-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 14px;display:grid;gap:9px}
+.bk-sec-t{margin:0;font:800 10.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bk-dl{display:grid;gap:7px}
+.bk-kv{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13.5px;line-height:1.38;padding-top:7px;border-top:1px dashed rgba(140,120,90,.2)}
+.bk-kv:first-child{padding-top:0;border-top:0}
+.bk-kv dt{color:var(--muted);font-weight:500;flex:none}
+.bk-kv dd{margin:0;font-weight:600;color:var(--ink);text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}
+.bk-kv dd.mono{font:700 12.5px/1.3 "Space Mono",ui-monospace,monospace;color:var(--olive)}
+.bk-kv.tot{padding-top:9px;border-top:1.5px solid var(--line);font-size:15px}
+.bk-kv.tot dt{font-weight:700;color:var(--ink)}
+.bk-kv.tot dd{font:700 18px/1.1 var(--serif);color:var(--olive)}
+
+.bk-acts{display:flex;gap:7px;flex-wrap:wrap;padding-top:4px}
+.bk-act{min-height:34px;padding:5px 11px;border-radius:10px;border:1px solid #d9d1bf;background:var(--soft);color:var(--olive);font:600 12.5px/1 var(--sans);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.bk-act:hover{background:#ece4d3}
+.bk-act.wa{background:#e8f4e8;border-color:#c3dfc3;color:#1b5e2b}
+.bk-act svg{width:14px;height:14px;flex:none}
+
+.bk-prog-box{background:var(--soft);border-radius:11px;padding:10px 11px;display:grid;gap:6px}
+.bk-prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.bk-prog-top span:last-child{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bk-prog-bar{height:7px;border-radius:99px;background:#e2dac8;overflow:hidden}
+.bk-prog-fill{height:100%;border-radius:99px;background:var(--feast-bg);transition:width .25s ease}
+
+.bk-tl{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.bk-tl li{position:relative;padding-left:18px;font-size:13px;line-height:1.38}
+.bk-tl li::before{content:"";position:absolute;left:2px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 3px rgba(48,67,51,.14)}
+.bk-tl li.tl-ok::before{background:#2e8540;box-shadow:0 0 0 3px rgba(46,133,64,.16)}
+.bk-tl li.tl-warn::before{background:#c98a1e;box-shadow:0 0 0 3px rgba(201,138,30,.18)}
+.bk-tl li.tl-bad::before{background:#b4490e;box-shadow:0 0 0 3px rgba(180,73,14,.16)}
+.bk-tl-what{font-weight:600;color:var(--ink)}
+.bk-tl-when{font-size:11.8px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -621,6 +687,21 @@ main{max-width:1040px;padding:18px 16px 72px}
   </div>
 </div>
 
+<div id="bk-ov" class="a2hs-ov center-desk hidden" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+  <div class="bk-sheet feast" id="bk-sheet">
+    <div class="bk-head" id="bk-head">
+      <div class="a2hs-grip" aria-hidden="true"></div>
+      <div class="bk-hd-row">
+        <div class="bk-hd-main" id="bk-hd-main"></div>
+        <button type="button" class="a2hs-x" id="bk-x" aria-label="Close booking details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="bk-scroll" id="bk-body"></div>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script>
@@ -759,7 +840,7 @@ main{max-width:1040px;padding:18px 16px 72px}
         ? `<span class="hc-badge unpaid">Pending payment</span>`
         : (it.saidPaidAt ? `<span class="hc-badge claimed">Said paid · Verify</span>` : `<span class="hc-badge pend">To be confirmed</span>`);
       const split = guestSplitText(it);
-      return `<article class="hc feast" aria-label="Feast booking, Flat ${esc(it.door)}, ${esc(it.name)}">
+      return `<article class="hc feast" role="button" tabindex="0" data-ref="${esc(it.ref)}" data-kind="feast" aria-label="View details for Feast booking, Flat ${esc(it.door)}, ${esc(it.name)}">
         <div class="hc-stub">
           <span class="hc-st-top">${isPaid && it.tokenNo ? 'Token no.' : 'Feast'}</span>
           <div class="hc-st-mid"><span class="${tokCls}">${tokLabel}</span></div>
@@ -786,7 +867,7 @@ main{max-width:1040px;padding:18px 16px 72px}
       : isUnpaid
       ? `<span class="hc-badge unpaid">Pending payment</span>`
       : (it.saidPaidAt ? `<span class="hc-badge claimed">Said paid · Verify</span>` : `<span class="hc-badge pend">To be confirmed</span>`);
-    return `<article class="hc contrib" aria-label="Contribution, Flat ${esc(it.door)}, ${esc(it.name)}">
+    return `<article class="hc contrib" role="button" tabindex="0" data-ref="${esc(it.ref)}" data-kind="contribution" aria-label="View details for Contribution, Flat ${esc(it.door)}, ${esc(it.name)}">
       <div class="hc-stub">
         <span class="hc-st-top">Festival</span>
         <div class="hc-st-mid"><span class="hc-icon">${HEART_SVG}</span></div>
@@ -1944,11 +2025,15 @@ main{max-width:1040px;padding:18px 16px 72px}
   let pendingBuildReload = '';
   const knownSaidPaid = new Set();
 
+  let openBookingRef = '';
+  let openBookingKind = 'feast';
+
   function isDashboardBusyForReload() {
     const ae = document.activeElement;
     if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return true;
     if (!$('#a2hs').classList.contains('hidden')) return true;
     if (!$('#alerts-ov').classList.contains('hidden')) return true;
+    if (!$('#bk-ov').classList.contains('hidden')) return true;
     if (!$('#sort-menu').classList.contains('hidden')) return true;
     if (!$('#da-sort-menu').classList.contains('hidden')) return true;
     return false;
@@ -2000,6 +2085,7 @@ main{max-width:1040px;padding:18px 16px 72px}
     if (locked) {
       closeA2hs(false);
       closeAlerts();
+      closeBookingSheet();
       orders = [];
       accountsData = null;
       ordersLoaded = false;
@@ -2077,6 +2163,9 @@ main{max-width:1040px;padding:18px 16px 72px}
         renderBookings();
         renderSummary();
         renderAccountsTab();
+        if (openBookingRef && !$('#bk-ov').classList.contains('hidden')) {
+          renderBookingSheet();
+        }
       }
       if (curTab === 'stats' && !statsLoaded) loadStats(false);
       if (pendingAppPing) {
@@ -2234,11 +2323,351 @@ main{max-width:1040px;padding:18px 16px 72px}
       closeDaSort();
     }
   });
+  // ---------- Booking / Coupon Detail Bottom Sheet ----------
+  const ICO_WA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+  const ICO_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+  const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+  function fmtFullDt(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return '—';
+    return d.toLocaleString('en-IN', {
+      ...TZ,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+  }
+
+  function waDigitsOf(phone) {
+    const raw = String(phone || '').replace(/\D/g, '');
+    if (!raw) return '';
+    return raw.length === 10 ? '91' + raw : raw;
+  }
+
+  function fmtPhone(phone) {
+    const d = waDigitsOf(phone);
+    if (!d) return 'Not given';
+    const m = d.match(/^91(\d{5})(\d{5})$/);
+    if (m) return `+91 ${m[1]} ${m[2]}`;
+    return '+' + d;
+  }
+
+  function describeHistoryEvent(e) {
+    const act = e.action || '';
+    const who = e.by ? ` by ${e.by}` : '';
+    const det = e.detail ? ` (${e.detail})` : '';
+    if (act === 'created') return { cls: '', text: `Booking submitted${e.count ? ` · ${e.count} ${e.count === 1 ? 'guest' : 'guests'}` : ''}${who}` };
+    if (act === 'saidpaid') return { cls: 'tl-warn', text: `Resident tapped “Yes, I’ve paid”${det}` };
+    if (act === 'status:paid') return { cls: 'tl-ok', text: `Marked paid${e.by === 'auto' ? ' automatically (bank alert)' : who}${det}` };
+    if (act === 'status:unpaid') return { cls: 'tl-bad', text: `Marked not paid (pending payment)${who}${det}` };
+    if (act === 'status:pending') return { cls: 'tl-warn', text: `Moved back to waiting${who}` };
+    if (act === 'status:cancelled') return { cls: 'tl-bad', text: `Cancelled${who}` };
+    if (act === 'whatsapp') return { cls: 'tl-ok', text: `Coupon shared on WhatsApp${who}${det}` };
+    if (act === 'whatsapp:couponremind') return { cls: 'tl-ok', text: `Reminder coupon shared on WhatsApp${who}${det}` };
+    if (act === 'whatsapp:thanks') return { cls: 'tl-ok', text: `Thank-you card shared on WhatsApp${who}${det}` };
+    if (act === 'whatsapp:remind') return { cls: 'tl-warn', text: `Payment follow-up (“Not received”) sent${who}${det}` };
+    if (act === 'served') {
+      const how = e.method === 'manual' ? 'manual flat lookup' : 'QR scan';
+      return { cls: 'tl-ok', text: `Admitted ${e.count || 1} ${(e.count || 1) === 1 ? 'guest' : 'guests'} at dining entry (${how})${who}` };
+    }
+    if (act === 'edited') return { cls: '', text: `Booking edited${who}${det}` };
+    if (act === 'phone') return { cls: '', text: `WhatsApp number updated${who}` };
+    if (act === 'utr:claimed') return { cls: 'tl-warn', text: `UTR submitted by resident${det}` };
+    return { cls: '', text: `${act || 'Activity'}${who}${det}` };
+  }
+
+  function buildBookingTimeline(o) {
+    const hist = Array.isArray(o.history) ? o.history.slice() : [];
+    const hasAct = a => hist.some(x => x && x.action === a);
+    if (o.createdAt && !hasAct('created')) hist.push({ time: o.createdAt, action: 'created', count: +o.meals || 0, by: o.name || '' });
+    if (o.payOpenedAt) hist.push({ time: o.payOpenedAt, action: '_payopen', detail: 'Opened UPI payment link / QR' });
+    if (o.saidPaidAt && !hasAct('saidpaid')) hist.push({ time: o.saidPaidAt, action: 'saidpaid' });
+    if (o.remindedAt && !hasAct('whatsapp:remind')) hist.push({ time: o.remindedAt, action: 'whatsapp:remind' });
+    if (o.paidAt && !hasAct('status:paid')) hist.push({ time: o.paidAt, action: 'status:paid', by: o.paidBy || '', detail: o.tokenNo ? 'Coupon #' + o.tokenNo : '' });
+    if (o.waSentAt && !hasAct('whatsapp')) hist.push({ time: o.waSentAt, action: 'whatsapp' });
+    if (o.couponRemindedAt && !hasAct('whatsapp:couponremind')) hist.push({ time: o.couponRemindedAt, action: 'whatsapp:couponremind' });
+    if (o.thanksSentAt && !hasAct('whatsapp:thanks')) hist.push({ time: o.thanksSentAt, action: 'whatsapp:thanks' });
+    if (o.used > 0 && o.lastUsedAt && !hasAct('served')) hist.push({ time: o.lastUsedAt, action: 'served', count: +o.used, method: 'qr' });
+
+    hist.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    return hist.map(e => {
+      if (e.action === '_payopen') return { time: e.time, cls: '', text: e.detail };
+      const d = describeHistoryEvent(e);
+      return { time: e.time, cls: d.cls, text: d.text };
+    });
+  }
+
+  function bookingSummaryText(o) {
+    const parts = [
+      `Flat ${o.door} · ${o.name}`,
+      `Ref ${o.ref}${o.tokenNo ? ` · Coupon #${o.tokenNo}` : ''}`,
+      `Total ${rupees(o.amount)}`
+    ];
+    if (+o.meals > 0) {
+      const ad = adultsOf(o), tn = +o.teens || 0, kd = +o.kids || 0;
+      const sp = [];
+      if (ad) sp.push(`${ad} adult${ad === 1 ? '' : 's'}`);
+      if (tn) sp.push(`${tn} teen${tn === 1 ? '' : 's'}`);
+      if (kd) sp.push(`${kd} kid${kd === 1 ? '' : 's'}`);
+      parts.push(`Feast: ${o.meals} ${o.meals === 1 ? 'guest' : 'guests'}${sp.length ? ` (${sp.join(', ')})` : ''} · ${rupees(feastAmtOf(o))}`);
+    }
+    if (+o.contribution > 0) parts.push(`Contribution: ${rupees(o.contribution)}`);
+    const st = o.status === 'paid' ? 'Paid & confirmed' : o.status === 'unpaid' ? 'Pending payment (Not paid)' : (o.saidPaidAt ? 'Said paid · To verify' : 'To be confirmed');
+    parts.push(`Status: ${st}`);
+    if (o.phone) parts.push(`WhatsApp: ${fmtPhone(o.phone)}`);
+    return parts.join('\n');
+  }
+
+  function renderBookingSheet() {
+    const o = orders.find(x => x.ref === openBookingRef);
+    if (!o) {
+      closeBookingSheet();
+      return;
+    }
+    const hasFeast = +o.meals > 0;
+    const hasContrib = +o.contribution > 0;
+    const isCombined = hasFeast && hasContrib;
+    const themeKind = (openBookingKind === 'contribution' && hasContrib && !hasFeast) || (openBookingKind === 'contribution' && hasContrib)
+      ? 'contrib'
+      : (hasFeast ? 'feast' : 'contrib');
+    const sheet = $('#bk-sheet');
+    sheet.classList.toggle('feast', themeKind === 'feast');
+    sheet.classList.toggle('contrib', themeKind === 'contrib');
+
+    const isPaid = o.status === 'paid';
+    const isUnpaid = o.status === 'unpaid';
+    const statusBadge = isPaid
+      ? (hasFeast && themeKind === 'feast'
+          ? `<span class="hc-badge ok">${o.used >= o.meals ? 'Completed' : o.used > 0 ? `${o.used}/${o.meals} entered` : 'Booked'}</span>`
+          : `<span class="hc-badge ok">Confirmed</span>`)
+      : isUnpaid
+      ? `<span class="hc-badge unpaid">Pending payment</span>`
+      : (o.saidPaidAt ? `<span class="hc-badge claimed">Said paid · Verify</span>` : `<span class="hc-badge pend">To be confirmed</span>`);
+
+    const kindTitle = isCombined
+      ? (themeKind === 'contrib' ? 'Festival Contribution' : 'Sangamam Feast')
+      : (hasFeast ? 'Sangamam Feast' : 'Festival Contribution');
+    const comboBadge = isCombined
+      ? `<span class="bk-combo-pill">${themeKind === 'contrib' ? 'Combined with Feast' : 'Combined with Contribution'}</span>`
+      : '';
+
+    $('#bk-hd-main').innerHTML = `
+      <div class="bk-eyebrow">
+        <span class="bk-kind-lbl">${kindTitle}</span>
+        ${statusBadge}
+        ${comboBadge}
+      </div>
+      <h2 class="bk-title" id="bk-title">Flat ${esc(o.door)} · ${esc(o.name)}</h2>
+      <div class="bk-sub">
+        <span class="bk-mono-chip">Ref ${esc(o.ref)}</span>
+        ${hasFeast && o.tokenNo ? `<span class="bk-mono-chip tok">Coupon #${esc(o.tokenNo)}</span>` : ''}
+        <span>Booked ${esc(dateTime(o.createdAt))}</span>
+      </div>`;
+
+    const fAmt = feastAmtOf(o);
+    const cAmt = +o.contribution || 0;
+    const ad = adultsOf(o), tn = +o.teens || 0, kd = +o.kids || 0;
+    const calcFeast = ad * mealPrice + tn * teenPrice;
+    const tnAmt = Math.min(fAmt, tn * teenPrice);
+    const adAmt = Math.max(0, fAmt - tnAmt);
+    const calcTotal = calcFeast + cAmt;
+    const customDiff = (+o.amount || 0) - calcTotal;
+
+    const waDigits = waDigitsOf(o.phone);
+    const phoneDisp = fmtPhone(o.phone);
+
+    const heroLbl = isCombined
+      ? 'Total booking amount (Feast + Contribution)'
+      : (hasFeast ? 'Feast booking amount' : 'Contribution amount');
+    const heroNote = isCombined
+      ? `Feast ${rupees(fAmt)} + Festival fund ${rupees(cAmt)} · single UPI transfer`
+      : (hasFeast
+          ? `${o.meals} ${o.meals === 1 ? 'guest' : 'guests'}${o.tokenNo ? ` · Coupon #${esc(o.tokenNo)}` : ''}`
+          : 'Sankranti Sangamam 2027 festival fund');
+
+    const statusDetail = isPaid
+      ? 'Paid & confirmed'
+      : isUnpaid
+      ? 'Not paid — pending payment reminder active'
+      : (o.saidPaidAt ? 'Resident tapped “Yes, I’ve paid” — awaiting bank check' : 'Waiting for payment confirmation');
+
+    const pctUsed = (isPaid && o.meals > 0) ? Math.min(100, Math.round(((+o.used || 0) / o.meals) * 100)) : 0;
+    const remMeals = Math.max(0, (+o.meals || 0) - (+o.used || 0));
+
+    const guestsSection = hasFeast ? `
+      <section class="bk-card" aria-label="Feast guests and dining entry">
+        <h3 class="bk-sec-t"><span>Guests &amp; dining entry</span><span>${o.meals} ${o.meals === 1 ? 'plate' : 'plates'}</span></h3>
+        <div class="bk-prog-box">
+          <div class="bk-prog-top">
+            <span>${isPaid ? (o.used >= o.meals ? `All ${o.meals} guests admitted ✓` : `${o.used} of ${o.meals} admitted`) : 'Dining entry inactive until paid'}</span>
+            <span>${isPaid ? `${remMeals} remaining` : (isUnpaid ? 'Pending payment' : 'Unconfirmed')}</span>
+          </div>
+          <div class="bk-prog-bar"><div class="bk-prog-fill" style="width:${pctUsed}%"></div></div>
+        </div>
+        <dl class="bk-dl">
+          <div class="bk-kv"><dt>Total guests</dt><dd>${o.meals} ${o.meals === 1 ? 'guest' : 'guests'}</dd></div>
+          <div class="bk-kv"><dt>Adults (ages 19+)</dt><dd>${ad} × ${rupees(mealPrice)} = ${rupees(adAmt)}</dd></div>
+          <div class="bk-kv"><dt>Teens (ages 11–18)</dt><dd>${tn} × ${rupees(teenPrice)} = ${rupees(tnAmt)}</dd></div>
+          <div class="bk-kv"><dt>Kids (10 &amp; under)</dt><dd>${kd} (Free)</dd></div>
+          <div class="bk-kv"><dt>Feast schedule</dt><dd>${esc(C.mealDetail || 'Sat 9 Jan 2027 · 1–3 PM · Event area')}</dd></div>
+          <div class="bk-kv"><dt>Last entry scan</dt><dd>${o.lastUsedAt ? esc(fmtFullDt(o.lastUsedAt)) : 'Not scanned yet'}</dd></div>
+        </dl>
+      </section>` : '';
+
+    const timeline = buildBookingTimeline(o);
+
+    $('#bk-body').innerHTML = `
+      <div class="bk-hero">
+        <div class="bk-hero-l">
+          <div class="bk-hero-lbl">${esc(heroLbl)}</div>
+          <div class="bk-hero-amt">${rupees(o.amount)}</div>
+          <div class="bk-hero-note">${heroNote}</div>
+        </div>
+        <div>${statusBadge}</div>
+      </div>
+
+      <section class="bk-card" aria-label="Resident and booking identifiers">
+        <h3 class="bk-sec-t"><span>Resident &amp; booking info</span></h3>
+        <dl class="bk-dl">
+          <div class="bk-kv"><dt>Flat number</dt><dd class="mono">${esc(o.door)}</dd></div>
+          <div class="bk-kv"><dt>Resident name</dt><dd>${esc(o.name)}</dd></div>
+          <div class="bk-kv"><dt>WhatsApp / Phone</dt><dd>${esc(phoneDisp)}</dd></div>
+          <div class="bk-kv"><dt>Booking reference</dt><dd class="mono">${esc(o.ref)}</dd></div>
+          <div class="bk-kv"><dt>Booking type</dt><dd>${isCombined ? 'Feast + Contribution' : hasFeast ? 'Sangamam Feast' : 'Festival Contribution'}</dd></div>
+          <div class="bk-kv"><dt>Coupon number</dt><dd class="${hasFeast && o.tokenNo ? 'mono' : ''}">${hasFeast ? (o.tokenNo ? '#' + esc(o.tokenNo) : 'Assigned once marked paid') : '— (Contribution only)'}</dd></div>
+          <div class="bk-kv"><dt>Booked at</dt><dd>${esc(fmtFullDt(o.createdAt))}</dd></div>
+        </dl>
+        <div class="bk-acts">
+          ${waDigits ? `<a class="bk-act wa" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener">${ICO_WA}<span>WhatsApp</span></a>` : ''}
+          ${waDigits ? `<a class="bk-act" href="tel:+${esc(waDigits)}">${ICO_PHONE}<span>Call</span></a>` : ''}
+          ${waDigits ? `<button type="button" class="bk-act" data-bk-copy="${esc(phoneDisp)}" data-bk-msg="Phone number copied">${ICO_COPY}<span>Copy number</span></button>` : ''}
+          <button type="button" class="bk-act" data-bk-summary="1">${ICO_COPY}<span>Copy summary</span></button>
+        </div>
+      </section>
+
+      ${guestsSection}
+
+      <section class="bk-card" aria-label="Payment and amount breakdown">
+        <h3 class="bk-sec-t"><span>Payment details</span></h3>
+        <dl class="bk-dl">
+          ${hasFeast ? `<div class="bk-kv"><dt>Sangamam Feast (${o.meals} ${o.meals === 1 ? 'plate' : 'plates'})</dt><dd>${rupees(fAmt)}</dd></div>` : ''}
+          ${hasContrib ? `<div class="bk-kv"><dt>Festival fund contribution</dt><dd>${rupees(cAmt)}</dd></div>` : ''}
+          ${hasFeast && customDiff !== 0 ? `<div class="bk-kv"><dt>Desk amount adjustment</dt><dd>${customDiff > 0 ? '+' + rupees(customDiff) : '−' + rupees(Math.abs(customDiff))}</dd></div>` : ''}
+          <div class="bk-kv tot"><dt>Total booking amount</dt><dd>${rupees(o.amount)}</dd></div>
+          <div class="bk-kv"><dt>Status</dt><dd>${esc(statusDetail)}</dd></div>
+          <div class="bk-kv"><dt>Resident “Yes, I’ve paid”</dt><dd>${o.saidPaidAt ? esc(fmtFullDt(o.saidPaidAt)) : 'Not tapped'}</dd></div>
+          ${o.payOpenedAt ? `<div class="bk-kv"><dt>Opened UPI payment</dt><dd>${esc(fmtFullDt(o.payOpenedAt))}</dd></div>` : ''}
+          <div class="bk-kv"><dt>Confirmed by</dt><dd>${isPaid ? esc(o.paidBy === 'auto' ? 'Auto-matched (SMS)' : (o.paidBy || 'Payment desk')) : '—'}</dd></div>
+          <div class="bk-kv"><dt>Confirmed at</dt><dd>${o.paidAt ? esc(fmtFullDt(o.paidAt)) : '—'}</dd></div>
+          ${o.paidAmount != null ? `<div class="bk-kv"><dt>Matched bank credit</dt><dd>${rupees(o.paidAmount)}</dd></div>` : ''}
+          ${(o.utr || o.claimedUtr) ? `<div class="bk-kv"><dt>UTR / UPI Ref No.</dt><dd class="mono">${esc(o.utr || o.claimedUtr)}${!o.utr && o.claimedUtr ? ' (claimed)' : ''}</dd></div>` : ''}
+          <div class="bk-kv"><dt>UPI payment note</dt><dd class="mono">${esc(o.note || '—')}</dd></div>
+        </dl>
+      </section>
+
+      <section class="bk-card" aria-label="WhatsApp communication status">
+        <h3 class="bk-sec-t"><span>WhatsApp &amp; reminders</span></h3>
+        <dl class="bk-dl">
+          ${hasFeast ? `<div class="bk-kv"><dt>Coupon shared</dt><dd>${o.waSentAt ? 'Sent · ' + esc(fmtFullDt(o.waSentAt)) : 'Not sent yet'}</dd></div>` : ''}
+          ${hasFeast ? `<div class="bk-kv"><dt>Reminder coupon</dt><dd>${o.couponRemindedAt ? 'Sent · ' + esc(fmtFullDt(o.couponRemindedAt)) : 'Not sent'}</dd></div>` : ''}
+          ${hasContrib ? `<div class="bk-kv"><dt>Thank-you creative</dt><dd>${o.thanksSentAt ? 'Sent · ' + esc(fmtFullDt(o.thanksSentAt)) : 'Not sent yet'}</dd></div>` : ''}
+          <div class="bk-kv"><dt>Payment follow-up (“Not received”)</dt><dd>${o.remindedAt ? 'Sent · ' + esc(fmtFullDt(o.remindedAt)) : 'None sent'}</dd></div>
+        </dl>
+      </section>
+
+      <section class="bk-card" aria-label="Booking activity timeline">
+        <h3 class="bk-sec-t"><span>Activity timeline</span><span>${timeline.length} ${timeline.length === 1 ? 'event' : 'events'}</span></h3>
+        ${timeline.length
+          ? `<ol class="bk-tl">${timeline.map(ev => `<li class="${ev.cls}"><div class="bk-tl-what">${esc(ev.text)}</div><div class="bk-tl-when">${esc(fmtFullDt(ev.time))}</div></li>`).join('')}</ol>`
+          : `<p class="muted" style="margin:0;font-size:13px">No timeline events recorded yet.</p>`}
+      </section>`;
+  }
+
+  function openBookingSheet(ref, kind) {
+    const o = orders.find(x => x.ref === ref);
+    if (!o) return;
+    openBookingRef = ref;
+    openBookingKind = kind || (+o.meals > 0 ? 'feast' : 'contribution');
+    renderBookingSheet();
+    $('#bk-ov').classList.remove('hidden');
+    $('#bk-body').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBookingSheet() {
+    openBookingRef = '';
+    const ov = $('#bk-ov');
+    if (ov && !ov.classList.contains('hidden')) {
+      ov.classList.add('hidden');
+      document.body.style.overflow = '';
+      setTimeout(flushPendingReload, 80);
+    }
+  }
+
+  $('#bk-x').addEventListener('click', closeBookingSheet);
+  $('#bk-ov').addEventListener('click', e => {
+    if (e.target === $('#bk-ov')) closeBookingSheet();
+  });
+  $('#bk-body').addEventListener('click', async e => {
+    const cp = e.target.closest('[data-bk-copy]');
+    if (cp) {
+      try {
+        await navigator.clipboard.writeText(cp.dataset.bkCopy);
+        toast(cp.dataset.bkMsg || 'Copied');
+      } catch (_) { toast(cp.dataset.bkCopy); }
+      return;
+    }
+    const sm = e.target.closest('[data-bk-summary]');
+    if (sm) {
+      const o = orders.find(x => x.ref === openBookingRef);
+      if (!o) return;
+      const txt = bookingSummaryText(o);
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast('Booking details copied');
+      } catch (_) { toast('Could not copy to clipboard', 'bad'); }
+    }
+  });
+
+  // Touch swipe-down on the bottom sheet header/grip to dismiss smoothly on phones
+  let bkTouchY = null;
+  $('#bk-head').addEventListener('touchstart', e => {
+    if (e.touches && e.touches.length === 1) bkTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  $('#bk-head').addEventListener('touchend', e => {
+    if (bkTouchY == null) return;
+    const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : bkTouchY;
+    const dy = endY - bkTouchY;
+    bkTouchY = null;
+    if (dy > 56) closeBookingSheet();
+  }, { passive: true });
+
+  // Delegated click & keyboard activation for all .hc tickets in Bookings & Summary tabs
+  $('#app').addEventListener('click', e => {
+    const card = e.target.closest('.hc[data-ref]');
+    if (!card) return;
+    openBookingSheet(card.dataset.ref, card.dataset.kind);
+  });
+  $('#app').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('.hc[data-ref]');
+    if (!card) return;
+    e.preventDefault();
+    openBookingSheet(card.dataset.ref, card.dataset.kind);
+  });
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       closeSort();
       closeDaSort();
       closeAlerts();
+      closeBookingSheet();
     }
   });
 

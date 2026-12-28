@@ -99,14 +99,25 @@ function pglCore(env) {
     if (o.status === 'paid' && +o.meals > 0) p.token = tokenFor(o);
     return p;
   }
-  function dashboardOrder(o) {
+  function dashboardOrder(o, history) {
     return {
       ref: o.ref, tokenNo: o.tokenNo || '', door: o.door, name: o.name,
+      phone: o.phone || '',
       meals: +o.meals || 0, kids: +o.kids || 0, teens: +o.teens || 0,
       contribution: +o.contribution || 0, amount: +o.amount || 0,
-      status: o.status, createdAt: o.createdAt, paidAt: o.paidAt || null,
+      note: o.note || '',
+      status: o.status, createdAt: o.createdAt,
+      payOpenedAt: o.payOpenedAt || null,
       saidPaidAt: o.saidPaidAt || null,
-      used: +o.used || 0, lastUsedAt: o.lastUsedAt || null
+      paidAt: o.paidAt || null, paidBy: o.paidBy || '',
+      paidAmount: o.paidAmount != null ? +o.paidAmount : null,
+      utr: o.utr || '', claimedUtr: o.claimedUtr || '',
+      waSentAt: o.waSentAt || null,
+      thanksSentAt: o.thanksSentAt || null,
+      remindedAt: o.remindedAt || null,
+      couponRemindedAt: o.couponRemindedAt || null,
+      used: +o.used || 0, lastUsedAt: o.lastUsedAt || null,
+      history: history || []
     };
   }
   function log(o, action, count, method, by, detail, extra) {
@@ -453,7 +464,28 @@ function pglCore(env) {
     dashboardList: function (p) {
       requireKey(p && p.key, 'dashboard');
       var list = env.store.listOrders().filter(function (o) { return o.status !== 'cancelled'; });
-      var out = { orders: list.map(dashboardOrder).reverse(), accounts: computeAccountsView(), mealPrice: S.mealPrice, teenPrice: tp(), fetchedAt: env.now() };
+      var logsByRef = {};
+      var allLogs = env.store.listLog ? env.store.listLog() : [];
+      for (var i = 0; i < allLogs.length; i++) {
+        var e = allLogs[i];
+        if (!e || !e.ref) continue;
+        if (!logsByRef[e.ref]) logsByRef[e.ref] = [];
+        logsByRef[e.ref].push({
+          time: e.time || '',
+          action: e.action || '',
+          count: +e.count || 0,
+          method: e.method || '',
+          by: e.by || '',
+          detail: e.detail || ''
+        });
+      }
+      var out = {
+        orders: list.map(function (o) { return dashboardOrder(o, logsByRef[o.ref] || []); }).reverse(),
+        accounts: computeAccountsView(),
+        mealPrice: S.mealPrice,
+        teenPrice: tp(),
+        fetchedAt: env.now()
+      };
       if (buildId()) out.build = buildId();
       return out;
     },
