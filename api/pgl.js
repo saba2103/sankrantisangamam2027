@@ -84,7 +84,7 @@ const WRITES = new Set([
   'createOrder', 'adminSetStatus', 'adminUpdateOrder', 'adminDeleteOrder', 'adminSetNextToken', 'adminSetTemplates',
   'adminSetCollectionHolders', 'adminSavePerson', 'adminDeletePerson', 'adminSaveExpense', 'adminDeleteExpense', 'adminSaveTransfer', 'adminDeleteTransfer',
   'dashboardAppPing', 'dashboardPushConfig', 'dashboardPushSubscribe', 'dashboardPushUnsubscribe', 'dashboardPushTest',
-  'redeem', 'ingestCredit', 'markWhatsApp', 'claimUtr', 'touchPay', 'updatePhone', 'adminLogWhatsApp', 'saidPaid'
+  'redeem', 'ingestCredit', 'markWhatsApp', 'claimUtr', 'touchPay', 'updatePhone', 'adminLogWhatsApp', 'adminMarkAllThanksSent', 'saidPaid'
 ]);
 const num = (k, d) => process.env[k] ? Number(process.env[k]) : d;
 

@@ -404,6 +404,9 @@ function noteAdmBuild(b, forceNow) {
   return false;
 }
 
+const BACKFILL_THANKS_UNTIL = '2026-12-28T15:10:00.000Z';
+let thanksBackfillDone = false;
+
 async function load(fromLogin, silent, manualRefresh) {
   if (admLoading) return;
   admLoading = true;
@@ -415,6 +418,18 @@ async function load(fromLogin, silent, manualRefresh) {
     localStorage.setItem('pgl-admin', key);
     if (noteAdmBuild(res.build, !!manualRefresh)) return;
     const incoming = res.orders || [];
+    const toBackfill = !thanksBackfillDone
+      ? incoming.filter(o => o.status === 'paid' && +o.contribution > 0 && !o.thanksSentAt && (o.paidAt || o.createdAt || '') <= BACKFILL_THANKS_UNTIL)
+      : [];
+    if (toBackfill.length) {
+      thanksBackfillDone = true;
+      try {
+        const bf = await api('adminMarkAllThanksSent', { key, by, until: BACKFILL_THANKS_UNTIL });
+        toBackfill.forEach(o => { o.thanksSentAt = o.paidAt || bf.at; });
+      } catch (_) { thanksBackfillDone = false; }
+    } else {
+      thanksBackfillDone = true;
+    }
     if (!admSeeded) {
       incoming.forEach(o => { if (o.saidPaidAt || o.status === 'paid') admKnownSaidPaid.add(o.ref); });
       admSeeded = true;
@@ -815,21 +830,23 @@ async function showCoupon(o, reminder) {
     <p class="muted" style="margin-top:10px;font-size:14px">${how}</p>
     <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="c-wa" target="_blank" rel="noopener" href="${esc(wa)}">${o.meals && !autoCopied ? '1 · ' : ''}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
     <div class="row" style="margin-top:8px;justify-content:center">${o.meals ? '<button class="btn line small" id="c-dl">Download</button>' : ''}<button class="btn line small" id="c-copy">Copy message</button></div>`;
+  let logged = false;
   const sent = reminder
-    ? () => api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'couponremind' }).then(r => { o.couponRemindedAt = r.at; render(); }).catch(() => {})
-    : () => api('adminLogWhatsApp', { key, ref: o.ref, by }).then(r => { o.waSentAt = r.at; render(); }).catch(() => {});
+    ? () => { if (logged) return; logged = true; api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'couponremind' }).then(r => { o.couponRemindedAt = r.at; render(); }).catch(() => { logged = false; }); }
+    : () => { if (logged) return; logged = true; api('adminLogWhatsApp', { key, ref: o.ref, by }).then(r => { o.waSentAt = r.at; render(); }).catch(() => { logged = false; }); };
+  if ($('#c-wa')) $('#c-wa').addEventListener('click', sent);
   if (o.meals) {
-    if (autoCopied && $('#c-wa')) $('#c-wa').addEventListener('click', sent);
-    $('#c-dl').onclick = () => download(blob, file.name);
+    $('#c-dl').onclick = () => { download(blob, file.name); sent(); };
     if ($('#c-dl2')) $('#c-dl2').onclick = () => { download(blob, file.name); sent(); };
     if ($('#c-share')) $('#c-share').onclick = async () => {
-      try { await navigator.share({ files: [file], text: `Sangamam feast coupon · ${o.name} · Flat ${o.door} · ${o.meals} meal${o.meals > 1 ? 's' : ''}` }); sent(); } catch (e) { }
+      sent();
+      try { await navigator.share({ files: [file], text: `Sangamam feast coupon · ${o.name} · Flat ${o.door} · ${o.meals} meal${o.meals > 1 ? 's' : ''}` }); } catch (e) { }
     };
     if ($('#c-copyimg')) $('#c-copyimg').onclick = async () => {
       try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Coupon copied. Paste it in the chat.'); sent(); }
-      catch (e) { download(blob, file.name); toast('Could not copy, downloaded instead'); }
+      catch (e) { download(blob, file.name); sent(); toast('Could not copy, downloaded instead'); }
     };
-  } else if ($('#c-wa')) $('#c-wa').addEventListener('click', sent);
+  }
   $('#c-copy').onclick = async () => { try { await navigator.clipboard.writeText(msg); toast('Message copied'); } catch (e) { toast(msg); } };
   if (!dlg.open) dlg.showModal();
 }
@@ -858,23 +875,28 @@ async function showThanks(o) {
   const canCopy = !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
   const step2 = canShare ? '<button class="btn primary small" id="t-share">2 · Share thank-you image</button>'
     : canCopy ? `<button class="btn ${autoCopied ? 'line' : 'primary'} small" id="t-copyimg">${autoCopied ? 'Copy image again' : '2 · Copy thank-you image'}</button>` : '<button class="btn primary small" id="t-dl2">2 · Download thank-you image</button>';
-  const how = canShare ? `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> opens the share menu: pick WhatsApp, then ${esc(o.name)}'s chat (now at the top) and send.`
-    : autoCopied ? `The thank-you image is already copied! Click <b>Open chat with ${esc(o.name)}</b>, send the message, then paste the image (Ctrl+V / ⌘V) and send.`
+  const how = autoCopied ? `The thank-you image is already copied! Click <b>Open chat with ${esc(o.name)}</b>, send the message, then paste the image (Ctrl+V / ⌘V) and send.`
+    : canShare ? `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> opens the share menu: pick WhatsApp, then ${esc(o.name)}'s chat (now at the top) and send.`
     : `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> copies the image: paste it into the chat (Ctrl+V) and send.`;
   $('#dlg-body').innerHTML = `<h3>${esc(o.door)} · ${esc(o.name)}</h3><p class="muted">${rupees(o.contribution)} contribution · ref ${o.ref} · WhatsApp ${esc(o.phone || 'not given')}</p>
     <img class="coupon-img" alt="Thank-you card" src="${cv.toDataURL('image/png')}" style="max-width:260px">
     ${autoCopied ? '<p class="clip-ok">✓ Thank-you image copied to clipboard — ready to paste in WhatsApp</p>' : ''}
     <p class="muted" style="margin-top:10px;font-size:14px">${how}</p>
-    <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="t-wa" target="_blank" rel="noopener" href="${esc(wa)}">${autoCopied && !canShare ? '' : '1 · '}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
+    <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="t-wa" target="_blank" rel="noopener" href="${esc(wa)}">${!autoCopied ? '1 · ' : ''}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
     <div class="row" style="margin-top:8px;justify-content:center"><button class="btn line small" id="t-dl">Download</button><button class="btn line small" id="t-copy">Copy message</button></div>`;
-  const sent = () => api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'thanks' }).then(r => { o.thanksSentAt = r.at; render(); }).catch(() => {});
-  if (autoCopied && !canShare && $('#t-wa')) $('#t-wa').addEventListener('click', sent);
-  $('#t-dl').onclick = () => download(blob, file.name);
+  let logged = false;
+  const sent = () => {
+    if (logged) return;
+    logged = true;
+    api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'thanks' }).then(r => { o.thanksSentAt = r.at; render(); }).catch(() => { logged = false; });
+  };
+  if ($('#t-wa')) $('#t-wa').addEventListener('click', sent);
+  $('#t-dl').onclick = () => { download(blob, file.name); sent(); };
   if ($('#t-dl2')) $('#t-dl2').onclick = () => { download(blob, file.name); sent(); };
-  if ($('#t-share')) $('#t-share').onclick = async () => { try { await navigator.share({ files: [file], text: `Thank you, ${o.name} · Sankranti Sangamam 2027` }); sent(); } catch (e) { } };
+  if ($('#t-share')) $('#t-share').onclick = async () => { sent(); try { await navigator.share({ files: [file], text: `Thank you, ${o.name} · Sankranti Sangamam 2027` }); } catch (e) { } };
   if ($('#t-copyimg')) $('#t-copyimg').onclick = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Image copied. Paste it in the chat.'); sent(); }
-    catch (e) { download(blob, file.name); toast('Could not copy, downloaded instead'); }
+    catch (e) { download(blob, file.name); sent(); toast('Could not copy, downloaded instead'); }
   };
   $('#t-copy').onclick = async () => { try { await navigator.clipboard.writeText(msg); toast('Message copied'); } catch (e) { toast(msg); } };
 }
@@ -905,31 +927,36 @@ async function showPayRemind(o) {
   const step2 = canShare ? '<button class="btn primary small" id="r-share">2 · Share payment QR</button>'
     : canCopy ? `<button class="btn ${autoCopied ? 'line' : 'primary'} small" id="r-copyimg">${autoCopied ? 'Copy image again' : '2 · Copy payment QR'}</button>`
     : '<button class="btn primary small" id="r-dl2">2 · Download payment QR</button>';
-  const how = canShare ? `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> opens the share menu: pick WhatsApp, then ${esc(o.name)}'s chat (now at the top) and send.`
-    : autoCopied ? `The payment QR is already copied! Click <b>Open chat with ${esc(o.name)}</b>, send the message, then paste the image (Ctrl+V / ⌘V) and send.`
+  const how = autoCopied ? `The payment QR is already copied! Click <b>Open chat with ${esc(o.name)}</b>, send the message, then paste the image (Ctrl+V / ⌘V) and send.`
+    : canShare ? `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> opens the share menu: pick WhatsApp, then ${esc(o.name)}'s chat (now at the top) and send.`
     : `<b>1</b> opens ${esc(o.name)}'s chat with the message typed in: tap send. <b>2</b> copies the payment QR: paste it into the chat (Ctrl+V) and send.`;
   $('#dlg-body').innerHTML = `<h3>${esc(o.door)} · ${esc(o.name)} · Not received</h3><p class="muted">${rupees(o.amount)} · ref ${o.ref} · WhatsApp ${esc(o.phone || 'not given')}</p>
     <img class="coupon-img" alt="Payment QR" src="${cv.toDataURL('image/png')}" style="max-width:260px">
     ${autoCopied ? '<p class="clip-ok">✓ Payment QR copied to clipboard — ready to paste in WhatsApp</p>' : ''}
     <p class="muted" style="margin-top:10px;font-size:13px;text-align:left;white-space:pre-line;background:#f4f1ea;border-radius:10px;padding:10px 12px">${esc(msg)}</p>
     <p class="muted" style="margin-top:10px;font-size:14px">${how}</p>
-    <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="r-wa" target="_blank" rel="noopener" href="${esc(wa)}">${autoCopied && !canShare ? '' : '1 · '}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
+    <div class="row" style="margin-top:12px;justify-content:center">${waNum(o) ? `<a class="btn primary small" id="r-wa" target="_blank" rel="noopener" href="${esc(wa)}">${!autoCopied ? '1 · ' : ''}Open chat with ${esc(o.name)}</a>` : '<span class="err">No WhatsApp number on this booking</span>'}${step2}</div>
     <div class="row" style="margin-top:8px;justify-content:center"><button class="btn line small" id="r-dl">Download</button><button class="btn line small" id="r-copy">Copy message</button></div>`;
-  const sent = () => api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'remind' }).then(r => {
-    o.remindedAt = r.at;
-    if (r.status) {
-      o.status = r.status;
-      o.saidPaidAt = r.saidPaidAt || '';
-    }
-    render();
-  }).catch(() => {});
+  let logged = false;
+  const sent = () => {
+    if (logged) return;
+    logged = true;
+    api('adminLogWhatsApp', { key, ref: o.ref, by, kind: 'remind' }).then(r => {
+      o.remindedAt = r.at;
+      if (r.status) {
+        o.status = r.status;
+        o.saidPaidAt = r.saidPaidAt || '';
+      }
+      render();
+    }).catch(() => { logged = false; });
+  };
   if ($('#r-wa')) $('#r-wa').addEventListener('click', sent);
-  $('#r-dl').onclick = () => download(blob, file.name);
+  $('#r-dl').onclick = () => { download(blob, file.name); sent(); };
   if ($('#r-dl2')) $('#r-dl2').onclick = () => { download(blob, file.name); sent(); };
-  if ($('#r-share')) $('#r-share').onclick = async () => { try { await navigator.share({ files: [file], text: `Payment QR · ${rupees(o.amount)} · Flat ${o.door} · ref ${o.ref}` }); sent(); } catch (e) { } };
+  if ($('#r-share')) $('#r-share').onclick = async () => { sent(); try { await navigator.share({ files: [file], text: `Payment QR · ${rupees(o.amount)} · Flat ${o.door} · ref ${o.ref}` }); } catch (e) { } };
   if ($('#r-copyimg')) $('#r-copyimg').onclick = async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('Payment QR copied. Paste it in the chat.'); sent(); }
-    catch (e) { download(blob, file.name); toast('Could not copy, downloaded instead'); }
+    catch (e) { download(blob, file.name); sent(); toast('Could not copy, downloaded instead'); }
   };
   $('#r-copy').onclick = async () => { try { await navigator.clipboard.writeText(msg); toast('Message copied'); } catch (e) { toast(msg); } };
 }
